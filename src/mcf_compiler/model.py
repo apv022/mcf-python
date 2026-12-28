@@ -1,10 +1,13 @@
-"""Typed intermediate representation shared by MCF 1.0 and MCF 1.1."""
+"""Typed intermediate representation shared by all supported MCF versions."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal, TypeAlias
+from typing import TYPE_CHECKING, Any, Literal, TypeAlias
+
+if TYPE_CHECKING:
+    from .figure import Figure
 
 QuestionType: TypeAlias = Literal[
     "multiple_choice",
@@ -16,8 +19,14 @@ QuestionType: TypeAlias = Literal[
     "open_response",
     "matching",
     "ordering",
+    "expression",
+    "matrix",
+    "manipulative",
+    "observation",
+    "code",
 ]
 ActivityType: TypeAlias = Literal["notes", "practice", "assessment", "assignment"]
+Version: TypeAlias = Literal["1.0", "1.1", "1.2-rc.1"]
 PackageKind: TypeAlias = Literal["course", "module", "lesson", "question_bank", "asset_collection"]
 Answer: TypeAlias = Any
 
@@ -37,7 +46,7 @@ class Question:
     prompt: str
     options: list[Option] | None = None
     answer: Answer = None
-    tolerance: float | None = None
+    tolerance: float | dict[str, float] | None = None
     hint: str | None = None
     explanation: str | None = None
     points: float = 1
@@ -59,6 +68,20 @@ class Question:
     learning_outcomes: list[str] | None = None
     extensions: dict[str, Any] | None = None
     source_reference: dict[str, Any] | None = None
+    # MCF 1.2
+    figure: str | None = None
+    feedback_cases: list[dict[str, Any]] | None = None
+    variables: list[dict[str, Any]] | None = None
+    equivalence: str | None = None
+    row_labels: list[str] | None = None
+    column_labels: list[str] | None = None
+    checks: list[dict[str, Any]] | None = None
+    columns: list[dict[str, Any]] | None = None
+    minimum_rows: int | None = None
+    language: str | None = None
+    starter: str | None = None
+    solution: str | None = None
+    tests: list[dict[str, Any]] | None = None
 
 
 @dataclass(slots=True)
@@ -77,6 +100,8 @@ class Activity:
     question_references: list[dict[str, Any]] | None = None
     extensions: dict[str, Any] | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
+    blocks: list[dict[str, Any]] | None = None
+    """MCF 1.2: the body in order (Appendix A of the specification)."""
 
 
 @dataclass(slots=True)
@@ -92,6 +117,10 @@ class Lesson:
     completion: dict[str, Any] | None = None
     extensions: dict[str, Any] | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
+    figures: dict[str, Figure] = field(default_factory=dict)
+    """MCF 1.2: the figures by ID, ready to be evaluated."""
+    checks: dict[str, Question] = field(default_factory=dict)
+    """MCF 1.2: the questions inside steps blocks, by ID."""
 
 
 @dataclass(slots=True)
@@ -112,7 +141,7 @@ class Course:
     language: str
     root: Path
     chapters: list[Chapter] = field(default_factory=list)
-    mcf: Literal["1.0", "1.1"] = "1.0"
+    mcf: Version = "1.0"
     kind: Literal["course"] = "course"
     description: str | None = None
     authors: list[str] | None = None
@@ -130,7 +159,7 @@ class Course:
 
 @dataclass(slots=True)
 class McfPackage:
-    mcf: Literal["1.1"]
+    mcf: Version
     kind: PackageKind
     id: str
     title: str
@@ -145,6 +174,8 @@ class McfPackage:
     lessons: list[Lesson] = field(default_factory=list)
     lesson: Lesson | None = None
     entry: str | None = None
+    bank: dict[str, Any] | None = None
+    """The question-bank document without its questions: id, title, description, extensions."""
     questions: list[Question] = field(default_factory=list)
     relationships: list[dict[str, Any]] | None = None
     assets: list[dict[str, Any]] | None = None
@@ -159,7 +190,7 @@ class McfPackage:
 class ValidationIssue:
     file: str
     message: str
-    severity: Literal["error", "warning"] = "error"
+    severity: Literal["error", "warning", "info"] = "error"
     code: str = "MCF_SCHEMA_INVALID"
     location: dict[str, int] | None = None
     object_id: str | None = None

@@ -79,6 +79,10 @@ strict = true
 packages = ["mcf_compiler"]
 mypy_path = "src"
 
+[[tool.mypy.overrides]]
+module = ["mcf_compiler.yaml_profile"]
+disallow_untyped_calls = false
+
 [tool.pytest.ini_options]
 addopts = "-ra"
 testpaths = ["tests"]

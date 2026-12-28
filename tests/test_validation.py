@@ -15,10 +15,10 @@ from .conftest import SPEC_REPOSITORY
 @pytest.mark.parametrize(
     ("fixture", "message"),
     [
-        ("missing-title", '"title" must be a non-empty string'),
+        ("missing-title", "'title' is a required property"),
         ("unsupported-version", "Unsupported MCF version"),
         ("path-traversal", "Invalid package path"),
-        ("duplicate-option", "Option IDs repeat"),
+        ("duplicate-option", "occurs more than once in options"),
     ],
 )
 def test_normative_invalid_fixtures_are_rejected(fixture: str, message: str) -> None:

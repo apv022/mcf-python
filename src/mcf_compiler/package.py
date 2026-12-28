@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, cast
 
-import yaml
-
+from .features import READER_FEATURES, READER_QUESTION_TYPES
 from .model import Chapter, Course, Lesson, McfPackage, ValidationError, ValidationIssue
-from .package_reader import open_package_source
+from .package_reader import PackageSource, open_package_source
 from .parser import parse_course10
 from .parser11 import parse_package11
 from .schema import validate_schema
-from .yaml_profile import diagnostic, parse_mcf_yaml
+from .yaml_profile import YamlError, diagnostic, load_yaml, parse_mcf_yaml
+from .yamlio import read_source
+
+VERSIONS = ("1.0", "1.1", "1.2-rc.1")
 
 
 @dataclass(slots=True)
@@ -41,71 +43,75 @@ def validate_package(
     source = open_package_source(input_path, issues)
     if source is None:
         return ValidationResult(False, issues)
+    parsed: Course | McfPackage | None = None
+    declared: str | None = None
+    kind: str | None = None
     try:
-        raw = (source.root / "manifest.yaml").read_text(encoding="utf-8")
-    except (OSError, UnicodeError):
+        raw = read_source(source.root / "manifest.yaml")
+        # The version decides which YAML rules apply. The rules of 1.0 are the widest.
+        detected = load_yaml(raw.removeprefix("\ufeff"), version="1.0")
+    except UnicodeError:
+        issues.append(diagnostic("MCF_YAML_INVALID", "manifest.yaml", "The file is not UTF-8."))
+    except OSError:
         issues.append(
             diagnostic(
                 "MCF_PACKAGE_ENTRY_MISSING", "manifest.yaml", "Package root has no manifest.yaml."
             )
         )
-        source.close()
-        return ValidationResult(False, issues)
-    try:
-        detected = yaml.safe_load(raw)
-    except yaml.YAMLError as error:
-        issues.append(diagnostic("MCF_YAML_INVALID", "manifest.yaml", str(error)))
-        detected = {}
-    detected_data = detected if isinstance(detected, dict) else {}
-    declared = detected_data.get("mcf")
-    manifest = parse_mcf_yaml(raw, "manifest.yaml", issues) if declared == "1.1" else detected_data
-    data = manifest if isinstance(manifest, dict) else {}
-    if declared not in {"1.0", "1.1"}:
-        issues.append(
-            diagnostic(
-                "MCF_VERSION_UNSUPPORTED", "manifest.yaml", f'Unsupported MCF version "{declared}".'
-            )
-        )
-    if settings.expected_version and settings.expected_version != declared:
-        issues.append(
-            diagnostic(
-                "MCF_VERSION_UNSUPPORTED",
-                "manifest.yaml",
-                f"Expected MCF {settings.expected_version}, but the package declares {declared}.",
-            )
-        )
-    if declared in {"1.0", "1.1"}:
-        issues.extend(validate_schema(data, declared, "manifest.schema.json", "manifest.yaml"))
-    parsed: Course | McfPackage | None = None
-    if not any(item.code == "MCF_VERSION_UNSUPPORTED" for item in issues):
-        if declared == "1.0":
-            # ZIP is transport only. Safe extraction happens before exact
-            # version dispatch, so the 1.0 parser remains authoritative.
-            try:
-                parsed = parse_course10(source.root)
-                parsed.source_type = source.source_type
-                parsed.diagnostics = issues
-            except ValidationError as error:
-                issues.extend(error.issues)
+    except YamlError:
+        parse_mcf_yaml(raw, "manifest.yaml", issues)
+    else:
+        manifest = detected if isinstance(detected, dict) else {}
+        version = manifest.get("mcf")
+        declared = version if isinstance(version, str) else None
+        if declared not in VERSIONS:
+            message = f"Unsupported MCF version {version!r}."
+            issues.append(diagnostic("MCF_VERSION_UNSUPPORTED", "manifest.yaml", message))
+        elif settings.expected_version and settings.expected_version != declared:
+            message = f"Expected MCF {settings.expected_version}, but the package declares "
+            message += f"{declared}."
+            issues.append(diagnostic("MCF_VERSION_UNSUPPORTED", "manifest.yaml", message))
         else:
-            parsed = parse_package11(
-                source.root,
-                cast(dict[str, Any], data),
-                issues,
-                source.source_type,
-                set(settings.supported_extensions),
-            )
-    valid = not any(item.severity == "error" for item in issues)
-    if not valid or parsed is None:
+            parsed = _parse(source, raw, declared, issues, settings)
+        found = manifest.get("kind", "course")
+        kind = parsed.kind if parsed else found if isinstance(found, str) else None
+    valid = parsed is not None and not any(item.severity == "error" for item in issues)
+    if not valid:
         source.close()
-    elif source.temporary:
+    elif source.temporary and parsed is not None:
         parsed.metadata["_temporary_package_root"] = str(source.temporary)
-    return ValidationResult(
-        valid,
+    return ValidationResult(valid, issues, declared, kind, parsed)
+
+
+def _parse(
+    source: PackageSource,
+    raw: str,
+    version: str,
+    issues: list[ValidationIssue],
+    settings: ParseOptions,
+) -> Course | McfPackage | None:
+    if version == "1.0":
+        # ZIP is transport only. Safe extraction happens before exact version dispatch, so
+        # the 1.0 parser remains authoritative.
+        try:
+            course = parse_course10(source.root)
+        except ValidationError as error:
+            issues.extend(error.issues)
+            return None
+        course.source_type = source.source_type
+        course.diagnostics = issues
+        return course
+    count = len(issues)
+    manifest = parse_mcf_yaml(raw, "manifest.yaml", issues, version=version)
+    if len(issues) != count:
+        return None
+    return parse_package11(
+        source.root,
+        manifest,
         issues,
-        declared if isinstance(declared, str) else None,
-        parsed.kind if parsed else ("course" if declared == "1.0" else data.get("kind")),
-        parsed,
+        source.source_type,
+        set(settings.supported_extensions),
+        version,
     )
 
 
@@ -157,7 +163,7 @@ def parse_package_set(
                 )
                 or (
                     relationship.get("language") is not None
-                    and relationship.get("language") != target.language
+                    and str(relationship.get("language")).lower() != target.language.lower()
                 )
             ):
                 issues.append(
@@ -201,8 +207,7 @@ def parse_package_set(
                             )
                         )
                     else:
-                        question.source_reference = reference
-                        activity.questions.append(question)
+                        activity.questions.append(replace(question, source_reference=reference))
     if issues:
         raise ValidationError(issues)
     return parsed
@@ -239,7 +244,7 @@ def parse_course(input_path: str | Path, options: ParseOptions | None = None) ->
         language=parsed.language,
         root=parsed.root,
         chapters=chapters,
-        mcf="1.1",
+        mcf=parsed.mcf,
         description=parsed.description,
         authors=parsed.authors,
         license=parsed.license,
@@ -264,74 +269,26 @@ def parse_course(input_path: str | Path, options: ParseOptions | None = None) ->
 
 
 def capabilities(implementation_version: str = "0.0.0") -> dict[str, Any]:
+    """The capability declaration of the validator together with its static reader.
+
+    The question types and features added in MCF 1.2 are validated and can be evaluated from
+    Python, but the reader shows their fallback, so they are not listed (Section 20).
+    """
     return {
-        "mcf_capabilities": "1.1",
+        "mcf_capabilities": "1.2-rc.1",
         "implementation": {"name": "mcf-compiler", "version": implementation_version},
-        "mcf_versions": ["1.0", "1.1"],
+        "mcf_versions": list(VERSIONS),
         "conformance": [],
         "package_kinds": ["course", "module", "lesson", "question_bank", "asset_collection"],
-        "question_types": [
-            "multiple_choice",
-            "multiple_select",
-            "true_false",
-            "numeric",
-            "short_answer",
-            "essay",
-            "open_response",
-            "matching",
-            "ordering",
-        ],
-        "features": [
-            "directory",
-            "archive",
-            "structured_diagnostics",
-            "static_course_compilation",
-            "standalone_html",
-            "closed_package_sets",
-        ],
+        "question_types": list(READER_QUESTION_TYPES),
+        "activity_types": ["notes", "practice", "assessment", "assignment"],
+        "features": list(READER_FEATURES),
         "extensions": [],
-        "limits": {
-            "archive_entries": 4096,
-            "archive_entry_bytes": 64 * 1024 * 1024,
-            "archive_total_bytes": 512 * 1024 * 1024,
-            "archive_compression_ratio": 200,
-            "completion_depth": 8,
-        },
     }
 
 
 def validate_capability_declaration(value: Any) -> list[ValidationIssue]:
-    issues = validate_schema(value, "1.1", "capabilities.schema.json", "capabilities.yaml")
-    data = value if isinstance(value, dict) else {}
-    implementation = data.get("implementation")
-    required_arrays = ("mcf_versions", "conformance", "package_kinds", "question_types")
-    if (
-        data.get("mcf_capabilities") != "1.1"
-        or not isinstance(implementation, dict)
-        or not isinstance(implementation.get("name"), str)
-        or not implementation.get("name")
-        or not isinstance(implementation.get("version"), str)
-        or any(not isinstance(data.get(key), list) for key in required_arrays)
-    ):
-        issues.append(
-            diagnostic(
-                "MCF_SCHEMA_INVALID",
-                "capabilities.yaml",
-                "Capability declaration has invalid required fields.",
-            )
-        )
-    conformance = data.get("conformance")
-    versions = data.get("mcf_versions")
-    if (
-        isinstance(conformance, list)
-        and conformance
-        and (not isinstance(versions, list) or "1.0" not in versions or "1.1" not in versions)
-    ):
-        issues.append(
-            diagnostic(
-                "MCF_SCHEMA_INVALID",
-                "capabilities.yaml",
-                "Conformance claims require both MCF 1.0 and MCF 1.1.",
-            )
-        )
-    return issues
+    """Check a capability document of MCF 1.1 or 1.2."""
+    declared = value.get("mcf_capabilities") if isinstance(value, dict) else None
+    version = "1.2-rc.1" if declared == "1.2-rc.1" else "1.1"
+    return validate_schema(value, version, "capabilities.schema.json", "capabilities.yaml")

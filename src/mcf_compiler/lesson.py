@@ -8,6 +8,7 @@ from typing import Any, cast
 
 from .model import Activity, Lesson, Option, Question, ValidationIssue
 from .schema import validate_schema
+from .yaml_profile import diagnostic
 from .yamlio import add_issue, as_object, load_yaml_text, optional_text, string_list, text
 
 ID_RE = re.compile(r"^[a-z][a-z0-9._-]*$")
@@ -19,11 +20,27 @@ QUESTION_TYPES = {
     "short_answer",
     "essay",
 }
+QUESTION_FIELDS = {
+    "id",
+    "type",
+    "prompt",
+    "hint",
+    "explanation",
+    "points",
+    "required",
+    "options",
+    "answer",
+    "tolerance",
+    "minimum_words",
+    "minimum_sentences",
+    "keywords",
+    "minimum_keywords",
+}
 ACTIVITY_TYPES = {"notes", "practice", "assessment"}
 FRONTMATTER_RE = re.compile(r"^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$")
 ACTIVITY_RE = re.compile(
-    r":::mcf-activity\s*\r?\n([\s\S]*?)\r?\n:::\s*\r?\n([\s\S]*?)"
-    r"\r?\n:::mcf-end(?:\s*\r?\n|\s*$)"
+    r":::mcf-activity\s*\r?\n([\s\S]*?)\r?\n:::\s*\r?\n(?:([\s\S]*?)\r?\n)??"
+    r":::mcf-end(?:\s*\r?\n|\s*$)"
 )
 QUESTION_RE = re.compile(r"```mcf-question\s*\r?\n([\s\S]*?)\r?\n```")
 COMMENT_RE = re.compile(r"<!--[\s\S]*?-->")
@@ -55,6 +72,10 @@ def parse_question(raw: str, file: str, issues: list[ValidationIssue]) -> Questi
             code="MCF_QUESTION_FIELDS_INVALID",
         )
     )
+    for unknown in sorted(data.keys() - QUESTION_FIELDS):
+        # MCF 1.0 has no extension mechanism, and its schema leaves these to the reader.
+        message = f'Unknown question field "{unknown}".'
+        issues.append(diagnostic("MCF_QUESTION_FIELDS_INVALID", file, message))
     question_id = identifier(data, "id", file, issues)
     question_type = text(data, "type", file, issues) or "invalid"
     prompt = text(data, "prompt", file, issues) or ""
@@ -70,6 +91,9 @@ def parse_question(raw: str, file: str, issues: list[ValidationIssue]) -> Questi
             options = []
             for entry in raw_options:
                 option = as_object(entry)
+                for unknown in sorted(option.keys() - {"id", "text"}):
+                    message = f'Unknown option field "{unknown}".'
+                    issues.append(diagnostic("MCF_QUESTION_FIELDS_INVALID", file, message))
                 options.append(
                     Option(
                         id=identifier(option, "id", file, issues),
@@ -272,7 +296,7 @@ def parse_lesson_source(
                 target.append(question)
             return f'\n<div data-mcf-question="{question.id if question else "invalid"}"></div>\n'
 
-        content = QUESTION_RE.sub(replace_question, found.group(2))
+        content = QUESTION_RE.sub(replace_question, found.group(2) or "")
         if (
             isinstance(pool_size, int)
             and not isinstance(pool_size, bool)

@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import atexit
+import re
 import shutil
 import stat
+import struct
 import tempfile
 import warnings
 import zipfile
+import zlib
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Literal
@@ -19,6 +22,10 @@ ARCHIVE_ENTRY_LIMIT = 4096
 ARCHIVE_ENTRY_BYTES = 64 * 1024 * 1024
 ARCHIVE_TOTAL_BYTES = 512 * 1024 * 1024
 ARCHIVE_COMPRESSION_RATIO = 200
+
+
+class _Rejected(Exception):
+    """The archive was refused and the reason has been reported."""
 
 
 @dataclass(slots=True)
@@ -34,16 +41,9 @@ class PackageSource:
 
 
 def valid_package_path(value: str) -> bool:
-    if (
-        not value
-        or "\\" in value
-        or "\0" in value
-        or value.startswith("/")
-        or "//" in value
-        or (len(value) > 1 and value[1] == ":")
-    ):
+    if not value or "\\" in value or "\0" in value or re.match(r"[A-Za-z]:/", value):
         return False
-    return all(part not in {"", ".", ".."} for part in PurePosixPath(value).parts)
+    return all(part not in {"", ".", ".."} for part in value.split("/"))
 
 
 def open_package_source(
@@ -76,13 +76,17 @@ def open_package_source(
             for index, entry in enumerate(archive.infolist(), start=1):
                 name = entry.filename
                 normalized = name[:-1] if name.endswith("/") else name
-                if not valid_package_path(normalized):
+                # `filename` ends at the first NUL; `orig_filename` is what the archive says.
+                if "\0" in entry.orig_filename or not valid_package_path(normalized):
+                    escapes = ".." in normalized.split("/")
                     issues.append(
                         diagnostic(
-                            "MCF_PATH_TRAVERSAL", str(input_path), f"Unsafe archive entry: {name}"
+                            "MCF_PATH_TRAVERSAL" if escapes else "MCF_PATH_INVALID",
+                            str(input_path),
+                            f"Unsafe archive entry: {entry.orig_filename!r}",
                         )
                     )
-                    raise ValueError
+                    raise _Rejected
                 if name in names:
                     issues.append(
                         diagnostic(
@@ -91,7 +95,7 @@ def open_package_source(
                             f"Duplicate archive entry: {name}",
                         )
                     )
-                    raise ValueError
+                    raise _Rejected
                 names.add(name)
                 mode = (entry.external_attr >> 16) & 0xFFFF
                 kind = stat.S_IFMT(mode)
@@ -101,7 +105,7 @@ def open_package_source(
                             "MCF_ARCHIVE_INVALID", str(input_path), f"Special archive entry: {name}"
                         )
                     )
-                    raise ValueError
+                    raise _Rejected
                 if entry.flag_bits & 1:
                     issues.append(
                         diagnostic(
@@ -110,7 +114,7 @@ def open_package_source(
                             f"Encrypted archive entry: {name}",
                         )
                     )
-                    raise ValueError
+                    raise _Rejected
                 total += entry.file_size
                 ratio = (
                     float("inf")
@@ -130,7 +134,7 @@ def open_package_source(
                             f"Archive resource limit exceeded by {name}.",
                         )
                     )
-                    raise ValueError
+                    raise _Rejected
                 destination = temporary.joinpath(*PurePosixPath(name).parts)
                 if name.endswith("/"):
                     destination.mkdir(parents=True, exist_ok=True)
@@ -150,7 +154,7 @@ def open_package_source(
                                 f"Expanded size mismatch for {name}.",
                             )
                         )
-                        raise ValueError
+                        raise _Rejected
             if "manifest.yaml" not in names:
                 issues.append(
                     diagnostic(
@@ -159,11 +163,19 @@ def open_package_source(
                         "Archive root has no manifest.yaml.",
                     )
                 )
-                raise ValueError
-    except ValueError:
+                raise _Rejected
+    except _Rejected:
         shutil.rmtree(temporary, ignore_errors=True)
         return None
-    except (OSError, zipfile.BadZipFile, RuntimeError) as error:
+    except (
+        OSError,
+        EOFError,
+        ValueError,
+        RuntimeError,
+        struct.error,
+        zipfile.BadZipFile,
+        zlib.error,
+    ) as error:
         shutil.rmtree(temporary, ignore_errors=True)
         issues.append(diagnostic("MCF_ARCHIVE_INVALID", str(input_path), str(error)))
         return None

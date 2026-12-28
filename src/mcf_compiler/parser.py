@@ -2,16 +2,23 @@
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
+from urllib.parse import unquote
 
 from .lesson import identifier, parse_lesson_source
 from .model import Chapter, Course, Lesson, ValidationError, ValidationIssue
 from .paths import is_really_contained, portable_path, validate_reference
+from .references import markdown_references
 from .schema import validate_schema
-from .yamlio import add_issue, as_object, load_yaml_file, optional_text, string_list, text
-
-REFERENCE_RE = re.compile(r"!?\[[^\]]*\]\(([^\s)]+)|@\[(?:audio|video)\]\(([^\s)]+)")
+from .yamlio import (
+    add_issue,
+    as_object,
+    load_yaml_file,
+    optional_text,
+    read_source,
+    string_list,
+    text,
+)
 
 
 def _reference_fields(lesson: Lesson) -> list[str]:
@@ -101,7 +108,7 @@ def parse_course10(input_path: str | Path) -> Course:
                         continue
                     lesson_display = lesson_path.relative_to(root).as_posix()
                     try:
-                        lesson_source = lesson_path.read_text(encoding="utf-8")
+                        lesson_source = read_source(lesson_path)
                     except (OSError, UnicodeError) as error:
                         add_issue(issues, lesson_display, f"Unable to read lesson: {error}")
                         continue
@@ -148,10 +155,8 @@ def parse_course10(input_path: str | Path) -> Course:
         for lesson in chapter.lessons:
             base = (root / lesson.source).parent
             for content in _reference_fields(lesson):
-                for match in REFERENCE_RE.finditer(content):
-                    validate_reference(
-                        match.group(1) or match.group(2), root, base, lesson.source, issues
-                    )
+                for reference in markdown_references(content):
+                    validate_reference(unquote(reference), root, base, lesson.source, issues)
     if any(item.severity == "error" for item in issues):
         raise ValidationError(issues)
     return course
