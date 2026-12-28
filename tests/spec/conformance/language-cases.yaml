@@ -1,0 +1,11 @@
+cases:
+  - {tag: en, valid: true}
+  - {tag: zh-cmn-Hans-CN, valid: true}
+  - {tag: de-CH-1901, valid: true}
+  - {tag: en-u-ca-gregory, valid: true}
+  - {tag: x-private, valid: true}
+  - {tag: i-klingon, valid: true}
+  - {tag: en_US, valid: false}
+  - {tag: en--US, valid: false}
+  - {tag: en-a-foo-a-bar, valid: false}
+  - {tag: de-1901-1901, valid: false}

@@ -1,0 +1,6 @@
+mcf: "1.2"
+kind: lesson
+id: org.example.invalid
+title: "Invalid"
+language: en
+entry: lesson.mcf

@@ -1,0 +1,5 @@
+minutes, temperature, remark
+0, 90, start
+5, 70.5,
+10, , no reading
+15, 4.71e1, stirred

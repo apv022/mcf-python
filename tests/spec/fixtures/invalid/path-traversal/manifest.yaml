@@ -1,0 +1,7 @@
+mcf: "1.1"
+kind: course
+id: traversal
+title: "Traversal"
+language: en
+chapters:
+  - source: ../outside

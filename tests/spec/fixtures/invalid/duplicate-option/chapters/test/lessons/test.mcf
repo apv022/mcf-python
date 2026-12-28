@@ -1,0 +1,23 @@
+---
+id: test
+title: "Test"
+---
+
+:::mcf-activity
+type: practice
+id: practice
+:::
+
+```mcf-question
+id: q1
+type: multiple_choice
+prompt: "Invalid duplicate IDs"
+options:
+  - id: a
+    text: "One"
+  - id: a
+    text: "Two"
+answer: a
+```
+
+:::mcf-end

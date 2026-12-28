@@ -1,0 +1,12 @@
+mcf: "1.1"
+kind: asset_collection
+id: invalid-extension
+title: "Invalid extension"
+language: en
+assets:
+  - id: example
+    source: asset.txt
+extensions:
+  vendor:
+    required: false
+    data: {}

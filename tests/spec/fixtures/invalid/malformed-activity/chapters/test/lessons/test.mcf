@@ -1,0 +1,11 @@
+---
+id: test
+title: "Test"
+---
+
+:::mcf-activity
+type: notes
+id: never-ends
+:::
+
+This activity deliberately has no end marker.

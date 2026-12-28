@@ -1,0 +1,7 @@
+cases:
+  - valid: true
+    value: {bank: org.example.bank, question: limit-001}
+  - valid: false
+    value: {bank: org.example.bank}
+  - valid: false
+    value: {bank: "Not Valid", question: limit-001}

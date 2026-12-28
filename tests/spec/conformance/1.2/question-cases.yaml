@@ -1,0 +1,140 @@
+# Validation of the question types and fields added in 1.2 (Sections 13, 14.10 to 14.15, 37.1). All 1.1 question
+# cases in conformance/question-cases.yaml keep their results under the 1.2 schemas. `figures` are those of the lesson.
+figures:
+  - id: line
+    description: A line.
+    parameters: [{id: m, label: Slope, value: 1, minimum: -5, maximum: 5, step: 0.5}]
+    views: [{type: plot, x: {minimum: -5, maximum: 5}, y: {minimum: -5, maximum: 5}, marks: [{type: function, expression: "m*x"}]}]
+cases:
+  - id: figure-reference
+    valid: true
+    question: {id: q, type: true_false, prompt: P, answer: true, figure: line}
+  - id: figure-reference-unknown
+    expected: [MCF_FIGURE_REFERENCE_UNRESOLVED]
+    question: {id: q, type: true_false, prompt: P, answer: true, figure: curve}
+  - id: expression-valid
+    valid: true
+    question: {id: q, type: expression, prompt: P, answer: "2*x", variables: [{id: x, minimum: 0, maximum: 1}], evaluation: automatic, points: 2}
+  - id: expression-without-answer
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: expression, prompt: P}
+  - id: expression-answer-uses-juxtaposition
+    expected: [MCF_EXPRESSION_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "2x", variables: [{id: x, minimum: 0, maximum: 1}]}
+  - id: expression-answer-uses-undeclared-name
+    expected: [MCF_EXPRESSION_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "a*x", variables: [{id: x, minimum: 0, maximum: 1}]}
+  - id: expression-boolean-answer
+    expected: [MCF_EXPRESSION_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "x > 0", variables: [{id: x, minimum: 0, maximum: 1}]}
+  - id: expression-variable-reserved
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "1", variables: [{id: e, minimum: 0, maximum: 1}]}
+  - id: expression-variable-range-reversed
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "x", variables: [{id: x, minimum: 1, maximum: 0}]}
+  - id: expression-variable-twice
+    expected: [MCF_ID_DUPLICATE]
+    question: {id: q, type: expression, prompt: P, answer: "x", variables: [{id: x, minimum: 0, maximum: 1}, {id: x, minimum: 0, maximum: 1}]}
+  - id: expression-integer-with-fractional-bound
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "n", variables: [{id: n, minimum: 0, maximum: 1.5, integer: true}]}
+  - id: expression-constant-without-variables
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "3", equivalence: constant}
+  - id: expression-undefined-on-range
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "ln(x)", variables: [{id: x, minimum: -2, maximum: -1}]}
+  - id: expression-undefined-constant
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "1/0"}
+  - id: expression-forbids-manual
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "1", evaluation: manual}
+  - id: feedback-case-matches-answer
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "2*x", variables: [{id: x, minimum: 0, maximum: 1}], feedback_cases: [{answer: "x + x", feedback: F}]}
+  - id: feedback-case-within-tolerance
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: numeric, prompt: P, answer: 10, tolerance: 1, feedback_cases: [{answer: 10.5, feedback: F}]}
+  - id: feedback-case-short-answer-same-after-normalization
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: short_answer, prompt: P, answer: MCF, feedback_cases: [{answer: " mcf", feedback: F}]}
+  - id: feedback-case-short-answer-tolerance
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: short_answer, prompt: P, answer: MCF, feedback_cases: [{answer: MFC, tolerance: 1, feedback: F}]}
+  - id: feedback-cases-on-choice
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: true_false, prompt: P, answer: true, feedback_cases: [{answer: false, feedback: F}]}
+  - id: matrix-valid
+    valid: true
+    question: {id: q, type: matrix, prompt: P, answer: [[1, "sqrt(2)"], [0, 1]], row_labels: [a, b], column_labels: ["$x$", "$y$"]}
+  - id: matrix-ragged
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: matrix, prompt: P, answer: [[1, 2], [3]]}
+  - id: matrix-label-count
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: matrix, prompt: P, answer: [[1, 2]], row_labels: [a, b]}
+  - id: matrix-entry-with-variable
+    expected: [MCF_EXPRESSION_INVALID]
+    question: {id: q, type: matrix, prompt: P, answer: [["x", 2]]}
+  - id: matrix-zero-with-relative-tolerance
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: matrix, prompt: P, answer: [[0, 2]], tolerance: {relative: 0.01}}
+  - id: matrix-too-large
+    expected: [MCF_FIGURE_LIMIT_EXCEEDED]
+    question: {id: q, type: matrix, prompt: P, answer: [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]]}
+  - id: manipulative-valid
+    valid: true
+    question: {id: q, type: manipulative, figure: line, prompt: P, checks: [{expression: "m == 2", feedback: F, weight: 2}], answer: {m: 2}, scoring: partial}
+  - id: manipulative-without-figure
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: manipulative, prompt: P, checks: [{expression: "m == 2"}], answer: {m: 2}}
+  - id: manipulative-unknown-figure
+    expected: [MCF_FIGURE_REFERENCE_UNRESOLVED]
+    question: {id: q, type: manipulative, figure: curve, prompt: P, checks: [{expression: "m == 2"}], answer: {m: 2}}
+  - id: manipulative-unknown-parameter-in-answer
+    expected: [MCF_FIGURE_REFERENCE_UNRESOLVED]
+    question: {id: q, type: manipulative, figure: line, prompt: P, checks: [{expression: "m == 2"}], answer: {n: 2}}
+  - id: manipulative-unknown-name-in-check
+    expected: [MCF_EXPRESSION_INVALID]
+    question: {id: q, type: manipulative, figure: line, prompt: P, checks: [{expression: "n == 2"}], answer: {m: 2}}
+  - id: manipulative-check-is-a-number
+    expected: [MCF_EXPRESSION_INVALID]
+    question: {id: q, type: manipulative, figure: line, prompt: P, checks: [{expression: "m"}], answer: {m: 2}}
+  - id: manipulative-answer-between-steps
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: manipulative, figure: line, prompt: P, checks: [{expression: "m > 2"}], answer: {m: 2.2}}
+  - id: manipulative-answer-fails
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: manipulative, figure: line, prompt: P, checks: [{expression: "m == 2"}], answer: {m: 3}}
+  - id: manipulative-already-solved
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: manipulative, figure: line, prompt: P, checks: [{expression: "m > 0"}], answer: {m: 2}}
+  - id: observation-valid
+    valid: true
+    question: {id: q, type: observation, figure: line, prompt: P, columns: [{id: slope, label: Slope, expression: "m"}, {id: note, label: Note, type: text}], minimum_rows: 3, evaluation: completion}
+  - id: observation-expression-without-figure
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: observation, prompt: P, columns: [{id: slope, label: Slope, expression: "m"}]}
+  - id: observation-expression-in-text-column
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: observation, figure: line, prompt: P, columns: [{id: slope, label: Slope, type: text, expression: "m"}]}
+  - id: observation-column-twice
+    expected: [MCF_ID_DUPLICATE]
+    question: {id: q, type: observation, prompt: P, columns: [{id: a, label: A}, {id: a, label: B}]}
+  - id: observation-forbids-automatic
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: observation, prompt: P, columns: [{id: a, label: A}], evaluation: automatic}
+  - id: code-valid
+    valid: true
+    question: {id: q, type: code, prompt: P, language: python, starter: "x = 1\n", solution: "x = 2\n", tests: [{input: "1", expected: "2", description: One.}], evaluation: manual}
+  - id: code-without-language
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: code, prompt: P}
+  - id: code-forbids-automatic
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: code, prompt: P, language: python, evaluation: automatic}
+  - id: unknown-type
+    expected: [MCF_QUESTION_TYPE_UNSUPPORTED]
+    question: {id: q, type: hotspot, prompt: P}

@@ -1,0 +1,14 @@
+---
+id: lesson
+title: "Lesson"
+---
+:::mcf-activity
+type: notes
+id: notes
+:::
+```mcf-figure
+id: f
+description: "An expression that would be a program elsewhere."
+views: [{type: plot, x: {minimum: 0, maximum: 1}, y: {minimum: 0, maximum: 1}, marks: [{type: function, expression: "constructor.constructor('return 1')()"}]}]
+```
+:::mcf-end

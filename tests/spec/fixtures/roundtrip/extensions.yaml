@@ -1,0 +1,15 @@
+mcf: "1.1"
+kind: lesson
+id: org.example.extension-roundtrip
+title: Extension round-trip
+language: en-GB
+entry: lesson.mcf
+extensions:
+  org.example.future:
+    required: false
+    data:
+      scalar: retained
+      nested:
+        enabled: true
+        values: [1, 2, 3]
+      empty: null

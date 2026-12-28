@@ -1,0 +1,67 @@
+# Section 28.8, label text. Each run is [script, text].
+labels:
+  - {id: plain, source: "Force", runs: [[base, "Force"]]}
+  - {id: subscript, source: "v_0", runs: [[base, "v"], [sub, "0"]]}
+  - {id: superscript, source: "x^2 + 1", runs: [[base, "x"], [sup, "2"], [base, " + 1"]]}
+  - {id: braces, source: "v_{max} = 3", runs: [[base, "v"], [sub, "max"], [base, " = 3"]]}
+  - {id: one-character-only, source: "v_max", runs: [[base, "v"], [sub, "m"], [base, "ax"]]}
+  - {id: sub-and-sup, source: "x_1^{10}", runs: [[base, "x"], [sub, "1"], [sup, "10"]]}
+  - {id: escaped, source: 'a\_b\^c', runs: [[base, "a_b^c"]]}
+  - {id: escape-in-braces, source: 'x_{a\}b}', runs: [[base, "x"], [sub, "a}b"]]}
+  - {id: trailing-underscore, source: "a_", runs: [[base, "a_"]]}
+  - {id: underscore-space, source: "a _ b", runs: [[base, "a _ b"]]}
+  - {id: unclosed-brace, source: "a_{bc", runs: [[base, "a_{bc"]]}
+  - {id: empty-script, source: "a_{}b", runs: [[base, "ab"]]}
+  - {id: other-backslash, source: 'C:\dir', runs: [[base, 'C:\dir']]}
+  - {id: markup-is-text, source: "<b>$x$</b>", runs: [[base, "<b>$x$</b>"]]}
+  - {id: adjacent-scripts, source: "x_a_b", runs: [[base, "x"], [sub, "a"], [sub, "b"]]}
+
+# Section 14.7, counting. `keywords` is the number of `find` that occur.
+counts:
+  - {id: simple, text: "One two three.", words: 3, sentences: 1}
+  - {id: no-final-mark, text: "One. Two", words: 2, sentences: 1}
+  - {id: ellipsis, text: "Wait... what?!", words: 2, sentences: 2}
+  - {id: only-marks, text: "... !!", words: 0, sentences: 0}
+  - {id: apostrophe-and-hyphen, text: "Don't re-do it.", words: 5, sentences: 1}
+  - {id: decimal, text: "It is 3.14 m.", words: 5, sentences: 2}
+  - {id: symbols-are-kept, text: "x=2 and a+b", words: 3, sentences: 0}
+  - {id: markdown, text: "# Title\n\n**Bold** and `code` [link](url).", words: 6, sentences: 1}
+  - {id: keywords-fold-case, text: "The DERIVATIVE of a sum.", words: 5, sentences: 1, find: [derivative, integral], keywords: 1}
+  - {id: keyword-of-two-words, text: "A chain\nrule here.", words: 4, sentences: 1, find: ["chain rule", "rule chain"], keywords: 1}
+  - {id: keyword-is-whole-words, text: "Understanding.", words: 1, sentences: 1, find: [stand, understanding], keywords: 1}
+  - {id: keyword-counts-once, text: "rate rate rate", words: 3, sentences: 0, find: [rate], keywords: 1}
+  - {id: unicode-spaces, text: "a\u00a0b\u3000c", words: 3, sentences: 0}
+  - {id: empty, text: "", words: 0, sentences: 0}
+
+# Section 14.5, normalization of short answers.
+normalization:
+  - {id: defaults, text: "  MCF ", options: {}, expected: mcf}
+  - {id: case-sensitive, text: " MCF", options: {case_sensitive: true}, expected: MCF}
+  - {id: inner-space-kept, text: "a  b", options: {}, expected: "a  b"}
+  - {id: collapse, text: " a \n b ", options: {collapse_whitespace: true}, expected: "a b"}
+  - {id: collapse-without-trim, text: "  a  b", options: {trim: false, collapse_whitespace: true}, expected: " a b"}
+  - {id: full-case-folding, text: "STRASSE", options: {}, expected: strasse}
+  - {id: sharp-s, text: "Stra\u00dfe", options: {}, expected: strasse}
+  - {id: composed, text: "e\u0301", options: {}, expected: "\u00e9"}
+  - {id: compatibility, text: "\ufb01", options: {unicode: NFKC}, expected: fi}
+  - {id: not-normalized, text: "e\u0301", options: {unicode: none}, expected: "e\u0301"}
+
+# Section 4, plain scalars. `json` is the decoded value of `v`.
+scalars:
+  - {text: "v: 010", json: 10}
+  - {text: "v: +7", json: 7}
+  - {text: "v: 1e-3", json: 0.001}
+  - {text: "v: 1E3", json: 1000}
+  - {text: "v: .5", json: 0.5}
+  - {text: "v: 5.", json: 5}
+  - {text: "v: 0x1F", json: "0x1F"}
+  - {text: "v: 0o17", json: "0o17"}
+  - {text: "v: 1_000", json: "1_000"}
+  - {text: "v: 1:30", json: "1:30"}
+  - {text: "v: 2026-01-05", json: "2026-01-05"}
+  - {text: "v: yes", json: "yes"}
+  - {text: "v: True", json: "True"}
+  - {text: "v: null", json: null}
+  - {text: "v: ~", json: null}
+  - {text: "v:", json: null}
+  - {text: "v: .inf", invalid: true}

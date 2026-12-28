@@ -1,0 +1,25 @@
+cases:
+  - valid: true
+    value:
+      mcf_capabilities: "1.1"
+      implementation: {name: Example Reader, version: "2.0"}
+      mcf_versions: ["1.0", "1.1"]
+      conformance: [validator, reader]
+      package_kinds: [course, module, lesson, question_bank, asset_collection]
+      question_types: [multiple_choice, open_response]
+  - valid: false
+    value:
+      mcf_capabilities: "1.1"
+      implementation: {name: Incomplete Reader, version: "2.0"}
+      mcf_versions: ["1.1"]
+      conformance: [reader]
+      package_kinds: [course]
+      question_types: []
+  - valid: true
+    value:
+      mcf_capabilities: "1.1"
+      implementation: {name: 1.1 Writer, version: "1.0"}
+      mcf_versions: ["1.0", "1.1"]
+      conformance: [writer]
+      package_kinds: [lesson]
+      question_types: []

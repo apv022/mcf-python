@@ -1,0 +1,16 @@
+---
+id: unresolved
+title: "Unresolved"
+---
+
+:::mcf-activity
+type: assignment
+id: assignment
+submission:
+  modes: [text]
+rubric: absent
+:::
+
+Submit a response.
+
+:::mcf-end

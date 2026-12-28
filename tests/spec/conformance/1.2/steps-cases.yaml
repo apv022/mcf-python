@@ -1,0 +1,50 @@
+# Section 31. `figures` are those of the lesson.
+figures:
+  - id: line
+    description: A line.
+    parameters: [{id: m, label: Slope, value: 1, minimum: -5, maximum: 5, step: 0.5}]
+    views: [{type: plot, x: {minimum: -5, maximum: 5}, y: {minimum: -5, maximum: 5}, marks: [{type: function, expression: "m*x"}]}]
+cases:
+  - id: complete
+    valid: true
+    steps:
+      id: s
+      title: Solve $2x + 1 = 5$
+      introduction: Isolate $x$.
+      steps:
+        - {id: one, title: Subtract, content: "$2x = 4$", hint: Subtract 1.}
+        - id: two
+          content: "$x = 2$"
+          check: {id: c, type: numeric, prompt: "What is $x$?", answer: 2, explanation: Divide by 2.}
+          figure: {id: line, set: {m: 1.2}}
+      conclusion: Check by substitution.
+  - id: no-steps
+    expected: [MCF_STEPS_INVALID]
+    steps: {id: s, title: T, steps: []}
+  - id: title-missing
+    expected: [MCF_STEPS_INVALID]
+    steps: {id: s, steps: [{id: a, content: A}]}
+  - id: content-missing
+    expected: [MCF_STEPS_INVALID]
+    steps: {id: s, title: T, steps: [{id: a}]}
+  - id: step-twice
+    expected: [MCF_ID_DUPLICATE]
+    steps: {id: s, title: T, steps: [{id: a, content: A}, {id: a, content: B}]}
+  - id: check-is-an-essay
+    expected: [MCF_STEPS_INVALID]
+    steps: {id: s, title: T, steps: [{id: a, content: A, check: {id: c, type: essay, prompt: P}}]}
+  - id: check-with-points
+    expected: [MCF_STEPS_INVALID]
+    steps: {id: s, title: T, steps: [{id: a, content: A, check: {id: c, type: true_false, prompt: P, answer: true, points: 1}}]}
+  - id: check-with-invalid-fields
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    steps: {id: s, title: T, steps: [{id: a, content: A, check: {id: c, type: true_false, prompt: P, answer: maybe}}]}
+  - id: figure-unknown
+    expected: [MCF_FIGURE_REFERENCE_UNRESOLVED]
+    steps: {id: s, title: T, steps: [{id: a, content: A, figure: {id: curve, set: {m: 1}}}]}
+  - id: figure-parameter-unknown
+    expected: [MCF_FIGURE_REFERENCE_UNRESOLVED]
+    steps: {id: s, title: T, steps: [{id: a, content: A, figure: {id: line, set: {n: 1}}}]}
+  - id: figure-value-out-of-range
+    expected: [MCF_STEPS_INVALID]
+    steps: {id: s, title: T, steps: [{id: a, content: A, figure: {id: line, set: {m: 9}}}]}

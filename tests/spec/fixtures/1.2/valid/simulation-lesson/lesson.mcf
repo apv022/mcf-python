@@ -1,0 +1,58 @@
+---
+id: cooling
+title: "Cooling"
+completion:
+  all:
+    - {question: rate, requirement: answered}
+---
+
+:::mcf-activity
+type: practice
+id: cooling-practice
+:::
+
+A hot drink loses heat faster the hotter it is.
+
+```mcf-figure
+id: cooling
+title: "Measured and modelled temperature"
+description: >-
+  Four measurements of a cooling drink and the curve of the model. A larger cooling
+  constant makes the curve fall faster toward the room temperature of 20 degrees.
+parameters:
+  - {id: k, label: "Cooling constant $k$", unit: 1/min, value: 0.01, minimum: 0.01, maximum: 0.2, step: 0.01}
+datasets:
+  - {id: run, columns: [minutes, temperature], source: assets/data/cooling.csv}
+definitions:
+  - {id: misfit, label: "Squared misfit", expression: "sum(i, 1, count(run), if(cell(run, temperature, i) > 0, (cell(run, temperature, i) - 20 - 70*exp(-k*cell(run, minutes, i)))^2, 0))"}
+model:
+  time: {end: 20, step: 0.1, unit: min, cursor: 20}
+  state:
+    - {id: T, initial: 90, rate: "-k*(T - 20)", label: "Temperature", unit: "°C"}
+views:
+  - type: plot
+    x: {label: time, unit: min, minimum: 0, maximum: 20}
+    y: {label: temperature, unit: "°C", minimum: 0, maximum: 100}
+    marks:
+      - {type: data, dataset: run, x: "minutes", y: "temperature", label: measured, series: 2}
+      - {type: trajectory, x: "t", y: "T", label: model}
+      - {type: line, y: 20, line: dashed, label: room}
+observations: [T, misfit]
+fallback:
+  image: asset:cooling-image
+  table:
+    columns: ["Time (min)", "Temperature (°C)"]
+    rows: [[0, 90], [5, 70.5], [15, 47.1]]
+```
+
+```mcf-question
+id: rate
+type: manipulative
+figure: cooling
+prompt: "Fit the model: make the squared misfit smaller than 5."
+checks:
+  - {expression: "misfit < 5", feedback: "Does the curve pass above or below the points?"}
+answer: {k: 0.06}
+```
+
+:::mcf-end

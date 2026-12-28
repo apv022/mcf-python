@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .conftest import NODE_REPOSITORY
+from .conftest import ROOT, SPEC_REPOSITORY
 
 
 def run_cli(*arguments: object) -> subprocess.CompletedProcess[str]:
@@ -31,27 +31,25 @@ def test_help_and_version() -> None:
 
 
 def test_validate_success_and_failure_streams() -> None:
-    valid = run_cli("validate", NODE_REPOSITORY / "examples/minimal")
+    valid = run_cli("validate", ROOT / "examples/minimal")
     assert valid.returncode == 0
     assert "Valid MCF 1.0 course" in valid.stdout
     assert valid.stderr == ""
-    invalid = run_cli("validate", NODE_REPOSITORY / "examples/invalid-traversal")
+    invalid = run_cli("validate", ROOT / "tests/fixtures/invalid-traversal")
     assert invalid.returncode == 2
     assert invalid.stdout == ""
     assert "escapes the course root" in invalid.stderr
 
 
 def test_compile_output_option(tmp_path: Path) -> None:
-    result = run_cli(
-        "compile", NODE_REPOSITORY / "examples/minimal", "--output", tmp_path / "library"
-    )
+    result = run_cli("compile", ROOT / "examples/minimal", "--output", tmp_path / "library")
     assert result.returncode == 0
     assert "Compiled MCF 1.0 A Minimal MCF Course" in result.stdout
     assert (tmp_path / "library/minimal-course/index.html").is_file()
 
 
 def test_mcf_11_inspect_capabilities_and_version_exit() -> None:
-    source = Path("/home/apv/mcf-spec/courses/minimal")
+    source = SPEC_REPOSITORY / "courses/minimal"
     inspected = run_cli("inspect", source, "--format", "json")
     assert inspected.returncode == 0
     assert '"mcf": "1.1"' in inspected.stdout
@@ -64,7 +62,7 @@ def test_mcf_11_inspect_capabilities_and_version_exit() -> None:
 
 
 def test_compile_mcf_11_module_and_lesson_packages(tmp_path: Path) -> None:
-    spec = Path("/home/apv/mcf-spec")
+    spec = SPEC_REPOSITORY
     for kind, package_id in (
         ("module", "example-module"),
         ("lesson", "standalone-lesson"),

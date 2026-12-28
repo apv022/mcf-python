@@ -1,0 +1,15 @@
+id: derivatives
+title: "Derivatives"
+questions:
+  - id: power
+    type: expression
+    prompt: 'Differentiate $x^3$.'
+    answer: "3*x^2"
+    variables: [{id: x, minimum: -2, maximum: 2}]
+    feedback_cases:
+      - {answer: "x^2", feedback: "Bring the exponent down as a factor."}
+  - id: jacobian
+    type: matrix
+    prompt: 'Give the Jacobian matrix of $(2u + v,\ v)$.'
+    answer: [[2, 1], [0, 1]]
+    scoring: partial

@@ -1,0 +1,39 @@
+cases:
+  - id: full
+    valid: true
+    value:
+      mcf_capabilities: "1.2-rc.1"
+      implementation: {name: Example, version: "1.0"}
+      mcf_versions: ["1.0", "1.1", "1.2-rc.1"]
+      conformance: [validator, reader, evaluator, interactive_reader]
+      package_kinds: [course]
+      question_types: [expression, matrix, manipulative, observation, code]
+      features: [archive, figure, figure.plot, figure.model, steps, feedback_cases]
+  - id: partial-without-class
+    valid: true
+    value:
+      mcf_capabilities: "1.2-rc.1"
+      implementation: {name: Example, version: "1.0"}
+      mcf_versions: ["1.2-rc.1"]
+      conformance: []
+      package_kinds: [course]
+      question_types: []
+  - id: class-without-older-versions
+    valid: false
+    value:
+      mcf_capabilities: "1.2-rc.1"
+      implementation: {name: Example, version: "1.0"}
+      mcf_versions: ["1.2-rc.1"]
+      conformance: [validator]
+      package_kinds: [course]
+      question_types: []
+  - id: unknown-feature
+    valid: false
+    value:
+      mcf_capabilities: "1.2-rc.1"
+      implementation: {name: Example, version: "1.0"}
+      mcf_versions: ["1.0", "1.1", "1.2-rc.1"]
+      conformance: []
+      package_kinds: [course]
+      question_types: []
+      features: [figure.hologram]

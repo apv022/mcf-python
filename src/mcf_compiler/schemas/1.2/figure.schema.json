@@ -1,0 +1,2794 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/apv022/mcf-spec/master/schemas/1.2/figure.schema.json",
+  "title": "MCF 1.2-rc.1 figure",
+  "$comment": "Limits (Section 35) and rules that compare fields are semantic checks, not schema rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "description",
+    "views"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/nonEmptyString"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/nonEmptyString"
+    },
+    "caption": {
+      "$ref": "common.schema.json#/$defs/nonEmptyString"
+    },
+    "parameters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/parameter"
+      }
+    },
+    "definitions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/definition"
+      }
+    },
+    "datasets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/dataset"
+      }
+    },
+    "model": {
+      "$ref": "#/$defs/model"
+    },
+    "views": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/view"
+      }
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "common.schema.json#/$defs/name"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expression",
+              "label"
+            ],
+            "properties": {
+              "expression": {
+                "$ref": "common.schema.json#/$defs/numericExpression"
+              },
+              "label": {
+                "$ref": "common.schema.json#/$defs/nonEmptyString"
+              },
+              "unit": {
+                "$ref": "common.schema.json#/$defs/nonEmptyString"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "fallback": {
+      "$ref": "#/$defs/fallback"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "$defs": {
+    "axis3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum",
+        "maximum"
+      ],
+      "properties": {
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "unit": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "axis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum",
+        "maximum"
+      ],
+      "properties": {
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "unit": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "scale": {
+          "enum": [
+            "linear",
+            "log"
+          ],
+          "default": "linear"
+        },
+        "grid": {
+          "type": "boolean",
+          "default": true
+        },
+        "ticks": {
+          "oneOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "label"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "label": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "scale": {
+            "const": "log"
+          }
+        },
+        "required": [
+          "scale"
+        ]
+      },
+      "then": {
+        "properties": {
+          "minimum": {
+            "exclusiveMinimum": 0
+          },
+          "ticks": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "repeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "index": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "from": {
+          "$ref": "common.schema.json#/$defs/numericExpression"
+        },
+        "to": {
+          "$ref": "common.schema.json#/$defs/numericExpression"
+        }
+      }
+    },
+    "point2": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "common.schema.json#/$defs/numericExpression"
+      }
+    },
+    "point3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "common.schema.json#/$defs/numericExpression"
+      }
+    },
+    "markCommon": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "value": {
+          "$ref": "common.schema.json#/$defs/numericExpression"
+        },
+        "unit": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "detail": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "when": {
+          "$ref": "common.schema.json#/$defs/booleanExpression"
+        },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
+        },
+        "series": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
+          "default": 1
+        },
+        "line": {
+          "enum": [
+            "solid",
+            "dashed",
+            "dotted"
+          ],
+          "default": "solid"
+        },
+        "emphasis": {
+          "enum": [
+            "normal",
+            "strong",
+            "muted"
+          ],
+          "default": "normal"
+        }
+      },
+      "if": {
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "not": {
+              "const": "text"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "label"
+        ]
+      }
+    },
+    "plane_function": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "expression"
+          ],
+          "properties": {
+            "type": {
+              "const": "function"
+            },
+            "expression": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "variable": {
+              "$ref": "common.schema.json#/$defs/name",
+              "default": "x"
+            },
+            "domain": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "common.schema.json#/$defs/numericExpression"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_parametric": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "variable",
+            "domain"
+          ],
+          "properties": {
+            "type": {
+              "const": "parametric"
+            },
+            "x": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "y": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "variable": {
+              "$ref": "common.schema.json#/$defs/name"
+            },
+            "domain": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "common.schema.json#/$defs/numericExpression"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_area": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "expression"
+          ],
+          "properties": {
+            "type": {
+              "const": "area"
+            },
+            "expression": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "to": {
+              "$ref": "common.schema.json#/$defs/numericExpression",
+              "default": 0
+            },
+            "variable": {
+              "$ref": "common.schema.json#/$defs/name",
+              "default": "x"
+            },
+            "domain": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "common.schema.json#/$defs/numericExpression"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_contour": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "expression",
+            "levels"
+          ],
+          "properties": {
+            "type": {
+              "const": "contour"
+            },
+            "expression": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "levels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_vector_field": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "type": {
+              "const": "vector_field"
+            },
+            "x": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "y": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 40,
+              "default": 15
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 40,
+              "default": 11
+            },
+            "length": {
+              "enum": [
+                "proportional",
+                "uniform"
+              ],
+              "default": "proportional"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_data": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "dataset",
+            "x",
+            "y"
+          ],
+          "properties": {
+            "type": {
+              "const": "data"
+            },
+            "dataset": {
+              "$ref": "common.schema.json#/$defs/name"
+            },
+            "x": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "y": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "as": {
+              "enum": [
+                "points",
+                "line",
+                "bars"
+              ],
+              "default": "points"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_trajectory": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "type": {
+              "const": "trajectory"
+            },
+            "x": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "y": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_point": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "type": {
+              "const": "point"
+            },
+            "x": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "y": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "drag": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "x",
+                  "y"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_segment": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "type": {
+              "const": "segment"
+            },
+            "from": {
+              "$ref": "#/$defs/point2"
+            },
+            "to": {
+              "$ref": "#/$defs/point2"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_arrow": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "type": {
+              "const": "arrow"
+            },
+            "from": {
+              "$ref": "#/$defs/point2"
+            },
+            "to": {
+              "$ref": "#/$defs/point2"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_line": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "type": {
+              "const": "line"
+            },
+            "x": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "y": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "through": {
+              "$ref": "#/$defs/point2"
+            },
+            "slope": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "x"
+              ]
+            },
+            {
+              "required": [
+                "y"
+              ]
+            },
+            {
+              "required": [
+                "through"
+              ]
+            }
+          ],
+          "dependentRequired": {
+            "through": [
+              "slope"
+            ],
+            "slope": [
+              "through"
+            ]
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_polyline": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "points"
+          ],
+          "properties": {
+            "type": {
+              "const": "polyline"
+            },
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/point2"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_polygon": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "points"
+          ],
+          "properties": {
+            "type": {
+              "const": "polygon"
+            },
+            "points": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "$ref": "#/$defs/point2"
+              }
+            },
+            "fill": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_circle": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "center",
+            "radius"
+          ],
+          "properties": {
+            "type": {
+              "const": "circle"
+            },
+            "center": {
+              "$ref": "#/$defs/point2"
+            },
+            "radius": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "fill": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_ellipse": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "center",
+            "rx",
+            "ry"
+          ],
+          "properties": {
+            "type": {
+              "const": "ellipse"
+            },
+            "center": {
+              "$ref": "#/$defs/point2"
+            },
+            "rx": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "ry": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "rotation": {
+              "$ref": "common.schema.json#/$defs/numericExpression",
+              "default": 0
+            },
+            "fill": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_arc": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "center",
+            "radius",
+            "start",
+            "end"
+          ],
+          "properties": {
+            "type": {
+              "const": "arc"
+            },
+            "center": {
+              "$ref": "#/$defs/point2"
+            },
+            "radius": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "start": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "end": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_rectangle": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "type": {
+              "const": "rectangle"
+            },
+            "from": {
+              "$ref": "#/$defs/point2"
+            },
+            "to": {
+              "$ref": "#/$defs/point2"
+            },
+            "fill": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_angle": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "vertex",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "type": {
+              "const": "angle"
+            },
+            "vertex": {
+              "$ref": "#/$defs/point2"
+            },
+            "from": {
+              "$ref": "#/$defs/point2"
+            },
+            "to": {
+              "$ref": "#/$defs/point2"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_text": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "at",
+            "text"
+          ],
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "at": {
+              "$ref": "#/$defs/point2"
+            },
+            "text": {
+              "$ref": "common.schema.json#/$defs/nonEmptyString"
+            },
+            "align": {
+              "enum": [
+                "start",
+                "middle",
+                "end"
+              ],
+              "default": "middle"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "plane_image": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "source",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "type": {
+              "const": "image"
+            },
+            "source": {
+              "$ref": "common.schema.json#/$defs/assetTarget"
+            },
+            "from": {
+              "$ref": "#/$defs/point2"
+            },
+            "to": {
+              "$ref": "#/$defs/point2"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "planeMark": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "function",
+            "parametric",
+            "area",
+            "contour",
+            "vector_field",
+            "data",
+            "trajectory",
+            "point",
+            "segment",
+            "arrow",
+            "line",
+            "polyline",
+            "polygon",
+            "circle",
+            "ellipse",
+            "arc",
+            "rectangle",
+            "angle",
+            "text",
+            "image"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "function"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_function"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "parametric"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_parametric"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "area"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_area"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "contour"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_contour"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "vector_field"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_vector_field"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "data"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_data"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "trajectory"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_trajectory"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "point"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_point"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "segment"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_segment"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "arrow"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_arrow"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "line"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_line"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "polyline"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_polyline"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "polygon"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_polygon"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "circle"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_circle"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ellipse"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_ellipse"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "arc"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_arc"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "rectangle"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_rectangle"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "angle"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_angle"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_text"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "image"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/plane_image"
+          }
+        }
+      ]
+    },
+    "space_surface": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "expression"
+          ],
+          "properties": {
+            "type": {
+              "const": "surface"
+            },
+            "expression": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "domain": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "x",
+                "y"
+              ],
+              "properties": {
+                "x": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/numericExpression"
+                  }
+                },
+                "y": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/numericExpression"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "space_curve": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "z",
+            "variable",
+            "domain"
+          ],
+          "properties": {
+            "type": {
+              "const": "curve"
+            },
+            "x": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "y": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "z": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "variable": {
+              "$ref": "common.schema.json#/$defs/name"
+            },
+            "domain": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "common.schema.json#/$defs/numericExpression"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "space_trajectory": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "properties": {
+            "type": {
+              "const": "trajectory"
+            },
+            "x": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "y": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "z": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "space_point": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "properties": {
+            "type": {
+              "const": "point"
+            },
+            "x": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "y": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            },
+            "z": {
+              "$ref": "common.schema.json#/$defs/numericExpression"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "space_segment": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "type": {
+              "const": "segment"
+            },
+            "from": {
+              "$ref": "#/$defs/point3"
+            },
+            "to": {
+              "$ref": "#/$defs/point3"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "space_arrow": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "type": {
+              "const": "arrow"
+            },
+            "from": {
+              "$ref": "#/$defs/point3"
+            },
+            "to": {
+              "$ref": "#/$defs/point3"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "space_polygon": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "points"
+          ],
+          "properties": {
+            "type": {
+              "const": "polygon"
+            },
+            "points": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "$ref": "#/$defs/point3"
+              }
+            },
+            "fill": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "space_text": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/markCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "at",
+            "text"
+          ],
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "at": {
+              "$ref": "#/$defs/point3"
+            },
+            "text": {
+              "$ref": "common.schema.json#/$defs/nonEmptyString"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "spaceMark": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "surface",
+            "curve",
+            "trajectory",
+            "point",
+            "segment",
+            "arrow",
+            "polygon",
+            "text"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "surface"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/space_surface"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "curve"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/space_curve"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "trajectory"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/space_trajectory"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "point"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/space_point"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "segment"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/space_segment"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "arrow"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/space_arrow"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "polygon"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/space_polygon"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/space_text"
+          }
+        }
+      ]
+    },
+    "viewCommon": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "wire",
+            "resistor",
+            "capacitor",
+            "inductor",
+            "battery",
+            "source",
+            "current_source",
+            "lamp",
+            "switch",
+            "diode",
+            "ammeter",
+            "voltmeter",
+            "ground",
+            "node"
+          ]
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "from": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "to": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "at": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "closed": {
+          "$ref": "common.schema.json#/$defs/booleanExpression"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "value": {
+          "$ref": "common.schema.json#/$defs/numericExpression"
+        },
+        "unit": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "detail": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "series": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
+          "default": 1
+        },
+        "emphasis": {
+          "enum": [
+            "normal",
+            "strong",
+            "muted"
+          ],
+          "default": "normal"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "ground",
+                  "node"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "at"
+            ],
+            "properties": {
+              "from": false,
+              "to": false
+            }
+          },
+          "else": {
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "at": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "switch"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "closed"
+            ]
+          },
+          "else": {
+            "properties": {
+              "closed": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "value"
+            ]
+          },
+          "then": {
+            "required": [
+              "label"
+            ]
+          }
+        }
+      ]
+    },
+    "view_plot": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/viewCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "marks"
+          ],
+          "properties": {
+            "type": {
+              "const": "plot"
+            },
+            "x": {
+              "$ref": "#/$defs/axis"
+            },
+            "y": {
+              "$ref": "#/$defs/axis"
+            },
+            "aspect": {
+              "enum": [
+                "fill",
+                "equal"
+              ],
+              "default": "fill"
+            },
+            "marks": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/planeMark"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "view_diagram": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/viewCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "extent",
+            "marks"
+          ],
+          "properties": {
+            "type": {
+              "const": "diagram"
+            },
+            "extent": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "x",
+                "y"
+              ],
+              "properties": {
+                "x": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "y": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "marks": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/planeMark"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "view_space": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/viewCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "z",
+            "marks"
+          ],
+          "properties": {
+            "type": {
+              "const": "space"
+            },
+            "x": {
+              "$ref": "#/$defs/axis3"
+            },
+            "y": {
+              "$ref": "#/$defs/axis3"
+            },
+            "z": {
+              "$ref": "#/$defs/axis3"
+            },
+            "camera": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {
+                "azimuth": {
+                  "type": "number",
+                  "default": -60
+                },
+                "elevation": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "default": 30
+                }
+              }
+            },
+            "marks": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/spaceMark"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "view_flow": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/viewCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "nodes",
+            "edges"
+          ],
+          "properties": {
+            "type": {
+              "const": "flow"
+            },
+            "direction": {
+              "enum": [
+                "down",
+                "right"
+              ],
+              "default": "down"
+            },
+            "nodes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "text"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "common.schema.json#/$defs/id"
+                  },
+                  "text": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  },
+                  "shape": {
+                    "enum": [
+                      "process",
+                      "decision",
+                      "terminal",
+                      "data"
+                    ],
+                    "default": "process"
+                  },
+                  "series": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6,
+                    "default": 1
+                  },
+                  "emphasis": {
+                    "enum": [
+                      "normal",
+                      "strong",
+                      "muted"
+                    ],
+                    "default": "normal"
+                  },
+                  "detail": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  }
+                }
+              }
+            },
+            "edges": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "from": {
+                    "$ref": "common.schema.json#/$defs/id"
+                  },
+                  "to": {
+                    "$ref": "common.schema.json#/$defs/id"
+                  },
+                  "label": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  },
+                  "line": {
+                    "enum": [
+                      "solid",
+                      "dashed",
+                      "dotted"
+                    ],
+                    "default": "solid"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "view_timeline": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/viewCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "events"
+          ],
+          "properties": {
+            "type": {
+              "const": "timeline"
+            },
+            "unit": {
+              "$ref": "common.schema.json#/$defs/nonEmptyString"
+            },
+            "events": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "date",
+                  "title"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "common.schema.json#/$defs/id"
+                  },
+                  "at": {
+                    "type": "number"
+                  },
+                  "range": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "from",
+                      "to"
+                    ],
+                    "properties": {
+                      "from": {
+                        "type": "number"
+                      },
+                      "to": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "date": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  },
+                  "title": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  },
+                  "detail": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  },
+                  "series": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6,
+                    "default": 1
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "at"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "range"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "view_circuit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/viewCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "components"
+          ],
+          "properties": {
+            "type": {
+              "const": "circuit"
+            },
+            "components": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/component"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "view_table": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/viewCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "columns",
+            "repeat"
+          ],
+          "properties": {
+            "type": {
+              "const": "table"
+            },
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "expression"
+                ],
+                "properties": {
+                  "label": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  },
+                  "expression": {
+                    "$ref": "common.schema.json#/$defs/numericExpression"
+                  },
+                  "unit": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  }
+                }
+              }
+            },
+            "repeat": {
+              "$ref": "#/$defs/repeat"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "view": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "plot",
+            "diagram",
+            "space",
+            "flow",
+            "timeline",
+            "circuit",
+            "table"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "plot"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/view_plot"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "diagram"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/view_diagram"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "space"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/view_space"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "flow"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/view_flow"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "timeline"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/view_timeline"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "circuit"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/view_circuit"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "table"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/view_table"
+          }
+        }
+      ]
+    },
+    "parameter": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "type": {
+          "enum": [
+            "number",
+            "boolean",
+            "choice"
+          ],
+          "default": "number"
+        },
+        "value": {
+          "type": [
+            "number",
+            "boolean"
+          ]
+        },
+        "unit": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "label": {
+                "$ref": "common.schema.json#/$defs/nonEmptyString"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "boolean"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "boolean"
+              },
+              "unit": false,
+              "minimum": false,
+              "maximum": false,
+              "step": false,
+              "choices": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "choice"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "choices"
+            ],
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "minimum": false,
+              "maximum": false,
+              "step": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "number"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "minimum",
+              "maximum"
+            ],
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "choices": false
+            }
+          }
+        }
+      ]
+    },
+    "definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "expression"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "expression": {
+          "$ref": "common.schema.json#/$defs/expression"
+        },
+        "arguments": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/name"
+          }
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "unit": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "columns"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/name"
+          },
+          "uniqueItems": true
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/assetTarget"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "rows"
+          ]
+        },
+        {
+          "required": [
+            "source"
+          ]
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time",
+        "state"
+      ],
+      "properties": {
+        "time": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "end",
+            "step"
+          ],
+          "properties": {
+            "end": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "$ref": "common.schema.json#/$defs/nonEmptyString"
+            },
+            "label": {
+              "$ref": "common.schema.json#/$defs/nonEmptyString"
+            },
+            "cursor": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        },
+        "state": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "initial",
+                  "rate"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "common.schema.json#/$defs/name"
+                  },
+                  "initial": {
+                    "$ref": "common.schema.json#/$defs/numericExpression"
+                  },
+                  "rate": {
+                    "$ref": "common.schema.json#/$defs/numericExpression"
+                  },
+                  "label": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  },
+                  "unit": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  }
+                }
+              }
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "initial",
+                  "next"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "common.schema.json#/$defs/name"
+                  },
+                  "initial": {
+                    "$ref": "common.schema.json#/$defs/numericExpression"
+                  },
+                  "next": {
+                    "$ref": "common.schema.json#/$defs/numericExpression"
+                  },
+                  "label": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  },
+                  "unit": {
+                    "$ref": "common.schema.json#/$defs/nonEmptyString"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "stop": {
+          "$ref": "common.schema.json#/$defs/booleanExpression"
+        }
+      }
+    },
+    "fallback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "image": {
+          "$ref": "common.schema.json#/$defs/assetTarget"
+        },
+        "text": {
+          "$ref": "common.schema.json#/$defs/nonEmptyString"
+        },
+        "table": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "properties": {
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "common.schema.json#/$defs/nonEmptyString"
+              }
+            },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": [
+                    "number",
+                    "string"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "minProperties": 1
+    }
+  }
+}

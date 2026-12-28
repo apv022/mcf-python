@@ -1,0 +1,7 @@
+mcf: "1.1"
+kind: course
+id: duplicate-option
+title: "Duplicate option"
+language: en
+chapters:
+  - source: chapters/test

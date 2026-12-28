@@ -1,0 +1,18 @@
+---
+id: standalone
+title: "Standalone"
+---
+
+:::mcf-activity
+type: practice
+id: reflection
+:::
+
+```mcf-question
+id: response
+type: open_response
+prompt: "What do you want to learn?"
+evaluation: ungraded
+```
+
+:::mcf-end

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Cooling curve">
+  <rect width="320" height="200" fill="#fff"/>
+  <path d="M40 20V170H300" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M40 30Q90 120 300 140" fill="none" stroke="#1f5fa8" stroke-width="3"/>
+  <path d="M40 150H300" stroke="#777" stroke-dasharray="6 5"/>
+  <text x="170" y="192" font-size="13" text-anchor="middle">time</text>
+</svg>

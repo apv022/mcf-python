@@ -1,0 +1,6 @@
+mcf: "1.1"
+kind: question_bank
+id: example-bank
+title: "Example Question Bank"
+language: en
+entry: questions.yaml

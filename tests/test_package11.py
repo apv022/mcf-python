@@ -26,7 +26,7 @@ from mcf_compiler.parser11 import (
 )
 from mcf_compiler.yaml_profile import parse_mcf_yaml
 
-from .conftest import NODE_REPOSITORY, SPEC_REPOSITORY
+from .conftest import NODE_REPOSITORY, SPEC_REPOSITORY, needs_node_repository
 
 
 def _suite() -> dict[str, object]:
@@ -296,6 +296,7 @@ def test_asset_references_are_extracted_only_from_live_markdown(tmp_path: Path) 
     assert "MCF_FILE_MISSING" in {issue.code for issue in validate_package(missing).diagnostics}
 
 
+@needs_node_repository
 def test_typescript_parity_for_canonical_validity_and_principal_codes() -> None:
     if shutil.which("node") is None:
         return

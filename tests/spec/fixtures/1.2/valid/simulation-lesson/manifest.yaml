@@ -1,0 +1,12 @@
+mcf: "1.2-rc.1"
+kind: lesson
+id: org.example.simulation-lesson
+title: "Cooling"
+language: en
+license: CC-BY-4.0
+entry: lesson.mcf
+assets:
+  - id: cooling-image
+    source: assets/images/cooling.svg
+    media_type: image/svg+xml
+    description: "Temperature falls toward room temperature."

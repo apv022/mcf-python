@@ -1,0 +1,13 @@
+---
+id: first
+title: "First lesson"
+---
+
+:::mcf-activity
+type: notes
+id: first-notes
+:::
+
+A standalone module directly orders lessons.
+
+:::mcf-end

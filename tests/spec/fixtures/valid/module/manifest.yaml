@@ -1,0 +1,8 @@
+mcf: "1.1"
+kind: module
+id: example-module
+title: "Example Module"
+language: en
+version: "1.1.0"
+lessons:
+  - source: lessons/first.mcf

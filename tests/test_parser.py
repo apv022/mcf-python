@@ -4,11 +4,11 @@ from mcf_compiler.lesson import parse_lesson_source
 from mcf_compiler.model import ValidationIssue
 from mcf_compiler.parser import parse_course
 
-from .conftest import NODE_REPOSITORY, SPEC_REPOSITORY
+from .conftest import ROOT, SPEC_REPOSITORY
 
 
 def test_declared_chapter_and_lesson_order_is_preserved() -> None:
-    course = parse_course(NODE_REPOSITORY / "examples/calculus-i")
+    course = parse_course(ROOT / "examples/calculus-i")
     assert [chapter.id for chapter in course.chapters] == [
         "functions",
         "limits",
@@ -25,7 +25,7 @@ def test_declared_chapter_and_lesson_order_is_preserved() -> None:
 
 
 def test_every_question_type_and_activity_field_is_parsed() -> None:
-    course = parse_course(NODE_REPOSITORY / "examples/showcase")
+    course = parse_course(ROOT / "examples/showcase")
     assert [lesson.id for lesson in course.chapters[0].lessons] == [
         "rich-content",
         "questions",
@@ -96,7 +96,7 @@ Two
 
 
 def test_question_fence_is_replaced_in_place() -> None:
-    course = parse_course(NODE_REPOSITORY / "examples/showcase")
+    course = parse_course(ROOT / "examples/showcase")
     practice = course.chapters[0].lessons[1].activities[0]
     placeholders = [
         practice.content.index(f'data-mcf-question="{question.id}"')

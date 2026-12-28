@@ -3,11 +3,11 @@ from __future__ import annotations
 from mcf_compiler.parser import parse_course
 from mcf_compiler.render import lesson_body, rich, youtube_video_id
 
-from .conftest import NODE_REPOSITORY
+from .conftest import ROOT
 
 
 def _context():  # type: ignore[no-untyped-def]
-    course = parse_course(NODE_REPOSITORY / "examples/showcase")
+    course = parse_course(ROOT / "examples/showcase")
     return course, course.chapters[0].lessons[0]
 
 
@@ -21,7 +21,7 @@ def test_markdown_tables_local_and_remote_media_render() -> None:
 
 
 def test_inline_display_derivatives_and_malformed_math_are_graceful() -> None:
-    course = parse_course(NODE_REPOSITORY / "examples/calculus-i")
+    course = parse_course(ROOT / "examples/calculus-i")
     lesson = course.chapters[2].lessons[0]
     rendered = rich(
         "$f'(x)=2x$\n\n$$f'(x)=\\lim_{h\\to0}\\frac{f(x+h)-f(x)}{h}$$",
@@ -59,7 +59,7 @@ def test_authored_html_is_sanitized() -> None:
 
 
 def test_question_controls_are_accessible_and_do_not_expose_answers() -> None:
-    course = parse_course(NODE_REPOSITORY / "examples/showcase")
+    course = parse_course(ROOT / "examples/showcase")
     lesson = course.chapters[0].lessons[1]
     rendered = lesson_body(lesson, course)
     assert 'data-type="multiple_choice"' in rendered

@@ -1,0 +1,6 @@
+mcf: "1.1"
+kind: lesson
+id: standalone-lesson
+title: "Standalone Lesson"
+language: en
+entry: lesson.mcf

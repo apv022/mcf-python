@@ -82,4 +82,5 @@ mypy_path = "src"
 [tool.pytest.ini_options]
 addopts = "-ra"
 testpaths = ["tests"]
+norecursedirs = ["spec", "fixtures"]
 pythonpath = ["src"]

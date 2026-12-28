@@ -1,0 +1,166 @@
+# Section 29.1: which copies of a mark exist, and the values of its numeric fields. `mark` is the index of the
+# mark in the first view. `expect` has one entry per copy that exists: `index` is the repeat index if there is
+# one; other keys are fields. A field that sees a mark variable has one value per entry of `samples`; `data`
+# has one per row; `trajectory` one per point up to the cursor. null means undefined.
+cases:
+  - id: riemann-rectangles
+    figure:
+      id: f
+      description: Left rectangles under a parabola.
+      parameters: [{id: n, label: n, value: 4, minimum: 1, maximum: 100, step: 1}]
+      definitions:
+        - {id: h, expression: "2/n"}
+        - {id: f, arguments: [x], expression: "x^2"}
+      views:
+        - type: plot
+          x: {minimum: 0, maximum: 2}
+          y: {minimum: 0, maximum: 4}
+          marks:
+            - type: rectangle
+              from: ["(i - 1)*h", 0]
+              to: ["i*h", "f((i - 1)*h)"]
+              repeat: {index: i, from: 1, to: "n"}
+    mark: 0
+    expect:
+      - {index: 1, from: [0, 0], to: [0.5, 0]}
+      - {index: 2, from: [0.5, 0], to: [1, 0.25]}
+      - {index: 3, from: [1, 0], to: [1.5, 1]}
+      - {index: 4, from: [1.5, 0], to: [2, 2.25]}
+  - id: riemann-rectangles-with-another-parameter
+    figure:
+      id: f
+      description: Left rectangles under a parabola.
+      parameters: [{id: n, label: n, value: 4, minimum: 1, maximum: 100, step: 1}]
+      views:
+        - type: plot
+          x: {minimum: 0, maximum: 2}
+          y: {minimum: 0, maximum: 4}
+          marks: [{type: rectangle, from: ["(i - 1)*2/n", 0], to: ["i*2/n", "i"], repeat: {index: i, from: 1, to: "n"}}]
+    parameters: {n: 2}
+    mark: 0
+    expect:
+      - {index: 1, from: [0, 0], to: [1, 1]}
+      - {index: 2, from: [1, 0], to: [2, 2]}
+  - id: when-selects-copies
+    figure:
+      id: f
+      description: Even positions, without a division by zero.
+      views:
+        - type: diagram
+          extent: {x: [0, 5], y: [0, 5]}
+          marks: [{type: point, x: "i", y: "1/i", when: "mod(i, 2) == 0 and i != 0", repeat: {index: i, from: 0, to: 5}}]
+    mark: 0
+    expect:
+      - {index: 2, x: 2, y: 0.5}
+      - {index: 4, x: 4, y: 0.25}
+  - id: repeat-with-fractional-bound-draws-nothing
+    figure:
+      id: f
+      description: Nothing.
+      parameters: [{id: n, label: n, value: 2, minimum: 0, maximum: 4, step: 0.5}]
+      views: [{type: diagram, extent: {x: [0, 5], y: [0, 5]}, marks: [{type: point, x: "i", y: 0, repeat: {index: i, from: 1, to: "n"}}]}]
+    parameters: {n: 2.5}
+    mark: 0
+    expect: []
+  - id: repeat-with-empty-range
+    figure:
+      id: f
+      description: Nothing.
+      views: [{type: diagram, extent: {x: [0, 5], y: [0, 5]}, marks: [{type: point, x: "i", y: 0, repeat: {index: i, from: 1, to: 0}}]}]
+    mark: 0
+    expect: []
+  - id: when-with-boolean-parameter
+    figure:
+      id: f
+      description: Hidden until switched on.
+      parameters: [{id: on, label: On, type: boolean, value: false}]
+      views: [{type: diagram, extent: {x: [0, 5], y: [0, 5]}, marks: [{type: circle, center: [1, 2], radius: 3, when: "on"}]}]
+    mark: 0
+    expect: []
+  - id: undefined-coordinate-is-reported
+    figure:
+      id: f
+      description: A copy with an undefined coordinate exists but is not drawn.
+      views: [{type: diagram, extent: {x: [0, 5], y: [0, 5]}, marks: [{type: point, x: "i", y: "ln(i)", repeat: {index: i, from: 0, to: 1}}]}]
+    mark: 0
+    expect:
+      - {index: 0, x: 0, y: null}
+      - {index: 1, x: 1, y: 0}
+  - id: function-samples-and-domain
+    figure:
+      id: f
+      description: A square root with its own variable.
+      parameters: [{id: a, label: a, value: 3, minimum: 0, maximum: 5}]
+      views:
+        - type: plot
+          x: {minimum: -1, maximum: 5}
+          y: {minimum: 0, maximum: 3}
+          marks: [{type: function, variable: s, expression: "sqrt(s)", domain: [0, "a + 1"], label: root, value: "a^2"}]
+    mark: 0
+    samples: [{s: -1}, {s: 0}, {s: 4}]
+    expect:
+      - {expression: [null, 0, 2], domain: [0, 4], value: 9}
+  - id: area-between-curves
+    figure:
+      id: f
+      description: Between a line and a parabola.
+      views: [{type: plot, x: {minimum: 0, maximum: 1}, y: {minimum: 0, maximum: 1}, marks: [{type: area, expression: "x", to: "x^2"}]}]
+    mark: 0
+    samples: [{x: 0.5}, {x: 1}]
+    expect: [{expression: [0.5, 1], to: [0.25, 1]}]
+  - id: parametric-with-repeat
+    figure:
+      id: f
+      description: Two circles.
+      views:
+        - type: diagram
+          extent: {x: [-3, 3], y: [-3, 3]}
+          marks: [{type: parametric, x: "r*cos(u)", y: "r*sin(u)", variable: u, domain: [0, "2*pi"], repeat: {index: r, from: 1, to: 2}}]
+    mark: 0
+    samples: [{u: 0}, {u: 1.5707963267948966}]
+    expect:
+      - {index: 1, x: [1, 0], y: [0, 1], domain: [0, 6.283185307179586]}
+      - {index: 2, x: [2, 0], y: [0, 2], domain: [0, 6.283185307179586]}
+  - id: vector-field-of-a-charge
+    figure:
+      id: f
+      description: A field that is undefined at the charge.
+      views: [{type: diagram, extent: {x: [-1, 1], y: [-1, 1]}, marks: [{type: vector_field, x: "x/hypot(x, y)^3", y: "y/hypot(x, y)^3"}]}]
+    mark: 0
+    samples: [{x: 0, y: 0}, {x: 3, y: 4}]
+    expect: [{x: [null, 0.024], y: [null, 0.032]}]
+  - id: data-columns-as-names
+    figure:
+      id: f
+      description: A linearized decay.
+      parameters: [{id: t, label: scale, value: 2, minimum: 0, maximum: 5}]
+      datasets: [{id: d, columns: [t, c], rows: [[0, 1], [1, 10], [2, null], [3, 0]]}]
+      views: [{type: plot, x: {minimum: 0, maximum: 3}, y: {minimum: 0, maximum: 3}, marks: [{type: data, dataset: d, x: "t", y: "log10(c)"}]}]
+    mark: 0
+    expect: [{x: [0, 1, 2, 3], y: [0, 1, null, null]}]
+  - id: trajectory-up-to-cursor
+    figure:
+      id: f
+      description: Doubling.
+      definitions: [{id: half, expression: "p/2"}]
+      model: {time: {end: 5, step: 1}, state: [{id: p, initial: 1, next: "2*p"}]}
+      views: [{type: plot, x: {minimum: 0, maximum: 5}, y: {minimum: 0, maximum: 32}, marks: [{type: trajectory, x: "t", y: "half"}, {type: point, x: "t", y: "p"}]}]
+    cursor: 3
+    mark: 0
+    expect: [{x: [0, 1, 2, 3], y: [0.5, 1, 2, 4]}]
+  - id: state-at-cursor
+    figure:
+      id: f
+      description: Doubling.
+      model: {time: {end: 5, step: 1, cursor: 2}, state: [{id: p, initial: 1, next: "2*p"}]}
+      views: [{type: plot, x: {minimum: 0, maximum: 5}, y: {minimum: 0, maximum: 32}, marks: [{type: point, x: "t", y: "p"}]}]
+    mark: 0
+    expect: [{x: 2, y: 4}]
+  - id: cursor-limited-to-a-stopped-run
+    figure:
+      id: f
+      description: Doubling until 8 is reached.
+      model: {time: {end: 5, step: 1, cursor: 5}, stop: "p >= 8", state: [{id: p, initial: 1, next: "2*p"}]}
+      views: [{type: plot, x: {minimum: 0, maximum: 5}, y: {minimum: 0, maximum: 32}, marks: [{type: point, x: "t", y: "p"}]}]
+    mark: 0
+    expect: [{x: 3, y: 8}]

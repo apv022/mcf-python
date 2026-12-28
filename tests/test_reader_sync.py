@@ -3,9 +3,10 @@ from __future__ import annotations
 import filecmp
 from pathlib import Path
 
-from .conftest import NODE_REPOSITORY
+from .conftest import NODE_REPOSITORY, needs_node_repository
 
 
+@needs_node_repository
 def test_vendored_reader_assets_match_reference() -> None:
     local = Path("src/mcf_compiler/assets/reader")
     assert filecmp.cmp(local / "player.js", NODE_REPOSITORY / "dist/reader/player.js")

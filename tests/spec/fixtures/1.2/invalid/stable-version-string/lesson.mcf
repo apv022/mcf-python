@@ -1,0 +1,10 @@
+---
+id: lesson
+title: "Lesson"
+---
+:::mcf-activity
+type: notes
+id: notes
+:::
+Version strings are exact: "1.2" is not "1.2-rc.1".
+:::mcf-end

@@ -1,0 +1,310 @@
+# Section 32. Each case has a question and responses; `result` is [status, fraction] and `feedback` defaults to [].
+# Fractions agree within 1e-12. `figures` holds the figures of the lesson.
+figures:
+  - id: sliders
+    description: Two numbers.
+    parameters:
+      - {id: a, label: a, value: 0, minimum: 0, maximum: 10, step: 1}
+      - {id: b, label: b, value: 1, minimum: 0, maximum: 10, step: 0.5}
+      - {id: on, label: "on", type: boolean, value: false}
+      - {id: mode, label: Mode, type: choice, value: 1, choices: [{value: 1, label: one}, {value: 2, label: two}]}
+    definitions: [{id: total, expression: "a + b"}]
+    views: [{type: table, columns: [{label: s, expression: "total"}], repeat: {index: i, from: 1, to: 1}}]
+  - id: throw
+    description: A ball thrown at 20 m/s over level ground.
+    parameters: [{id: angle, label: Angle, unit: degrees, value: 20, minimum: 0, maximum: 90, step: 1}]
+    definitions: [{id: th, expression: "angle*pi/180"}]
+    model:
+      time: {end: 5, step: 0.01}
+      state:
+        - {id: x, initial: 0, rate: "20*cos(th)"}
+        - {id: y, initial: 0, rate: "vy"}
+        - {id: vy, initial: "20*sin(th)", rate: -9.81}
+      stop: "y < 0"
+    views: [{type: plot, x: {minimum: 0, maximum: 45}, y: {minimum: 0, maximum: 25}, marks: [{type: trajectory, x: "x", y: "y"}]}]
+cases:
+  - id: multiple-choice
+    question: {id: q, type: multiple_choice, prompt: P, options: [{id: a, text: A, feedback: Yes.}, {id: b, text: B, feedback: No.}, {id: c, text: C}], answer: a}
+    responses:
+      - {response: a, result: [correct, 1], feedback: ["Yes."]}
+      - {response: b, result: [incorrect, 0], feedback: ["No."]}
+      - {response: c, result: [incorrect, 0]}
+      - {response: null, result: [unanswered, 0]}
+      - {response: d, result: [invalid, null]}
+      - {response: [a], result: [invalid, null]}
+  - id: multiple-choice-weights
+    question: {id: q, type: multiple_choice, prompt: P, options: [{id: a, text: A, weight: 1}, {id: b, text: B, weight: 0.25}, {id: c, text: C, weight: 0}], answer: a}
+    responses:
+      - {response: a, result: [correct, 1]}
+      - {response: b, result: [partial, 0.25]}
+      - {response: c, result: [incorrect, 0]}
+  - id: multiple-select-exact
+    question: {id: q, type: multiple_select, prompt: P, options: [{id: a, text: A, feedback: fa}, {id: b, text: B, feedback: fb}, {id: c, text: C}], answer: [a, b]}
+    responses:
+      - {response: [b, a], result: [correct, 1], feedback: [fa, fb]}
+      - {response: [a], result: [incorrect, 0], feedback: [fa]}
+      - {response: [], result: [unanswered, 0]}
+      - {response: [a, a], result: [invalid, null]}
+      - {response: [a, z], result: [invalid, null]}
+  - id: multiple-select-partial
+    question: {id: q, type: multiple_select, prompt: P, scoring: partial, options: [{id: a, text: A}, {id: b, text: B}, {id: c, text: C}, {id: d, text: D}], answer: [a, b]}
+    responses:
+      - {response: [a, b], result: [correct, 1]}
+      - {response: [a], result: [partial, 0.5]}
+      - {response: [a, b, c], result: [partial, 0.5]}
+      - {response: [a, c], result: [incorrect, 0]}
+      - {response: [c, d], result: [incorrect, 0]}
+  - id: multiple-select-partial-without-wrong-options
+    question: {id: q, type: multiple_select, prompt: P, scoring: partial, options: [{id: a, text: A}, {id: b, text: B}], answer: [a, b]}
+    responses:
+      - {response: [b], result: [partial, 0.5]}
+  - id: true-false
+    question: {id: q, type: true_false, prompt: P, answer: false}
+    responses:
+      - {response: false, result: [correct, 1]}
+      - {response: true, result: [incorrect, 0]}
+      - {response: "false", result: [invalid, null]}
+      - {response: null, result: [unanswered, 0]}
+  - id: numeric-exact
+    question: {id: q, type: numeric, prompt: P, answer: 0.3}
+    responses:
+      - {response: 0.3, result: [correct, 1]}
+      - {response: 0.30000000000000004, result: [incorrect, 0]}
+      - {response: "0.3", result: [invalid, null]}
+  - id: numeric-tolerances-and-unit
+    question: {id: q, type: numeric, prompt: P, answer: 100, unit: m/s, tolerance: {absolute: 0.5, relative: 0.02}}
+    responses:
+      - {response: 102, result: [correct, 1]}
+      - {response: 97.9, result: [incorrect, 0]}
+      - {response: {value: 101, unit: m/s}, result: [correct, 1]}
+      - {response: {value: 101, unit: " m/s "}, result: [correct, 1]}
+      - {response: {value: 100, unit: M/S}, result: [incorrect, 0]}
+      - {response: {value: 100, unit: km/h}, result: [incorrect, 0]}
+      - {response: {value: 100}, result: [correct, 1]}
+      - {response: {unit: m/s}, result: [invalid, null]}
+  - id: numeric-feedback-cases
+    question:
+      id: q
+      type: numeric
+      prompt: The weight of 2 kg in newtons?
+      answer: 19.62
+      tolerance: {relative: 0.01}
+      feedback_cases:
+        - {answer: 2, feedback: That is the mass.}
+        - {answer: 9.81, tolerance: 0.2, feedback: That is g.}
+        - {answer: 9.7, tolerance: 1, feedback: Near g.}
+    responses:
+      - {response: 19.6, result: [correct, 1]}
+      - {response: 2.01, result: [incorrect, 0], feedback: [That is the mass.]}
+      - {response: 9.8, result: [incorrect, 0], feedback: [That is g.]}
+      - {response: 10.5, result: [incorrect, 0], feedback: [Near g.]}
+      - {response: 50, result: [incorrect, 0]}
+  - id: short-answer
+    question:
+      id: q
+      type: short_answer
+      prompt: P
+      answers: [chain rule, the chain rule]
+      feedback_cases: [{answer: Product Rule, feedback: That is for products.}]
+    responses:
+      - {response: " Chain Rule ", result: [correct, 1]}
+      - {response: product rule, result: [incorrect, 0], feedback: [That is for products.]}
+      - {response: "   ", result: [unanswered, 0]}
+      - {response: 5, result: [invalid, null]}
+  - id: matching-partial
+    question:
+      id: q
+      type: matching
+      prompt: P
+      scoring: partial
+      premises: [{id: p1, text: "1"}, {id: p2, text: "2"}, {id: p3, text: "3"}]
+      responses: [{id: r1, text: I, feedback: one}, {id: r2, text: II}, {id: r3, text: III, feedback: three}, {id: r4, text: IV}]
+      answer: {p1: r1, p2: r2, p3: r3}
+    responses:
+      - {response: {p1: r1, p2: r2, p3: r3}, result: [correct, 1], feedback: [one, three]}
+      - {response: {p3: r1, p1: r3, p2: r2}, result: [partial, 0.3333333333333333], feedback: [three, one]}
+      - {response: {p1: r1}, result: [partial, 0.3333333333333333], feedback: [one]}
+      - {response: {p1: r1, p2: r1}, result: [invalid, null]}
+      - {response: {}, result: [unanswered, 0]}
+  - id: ordering
+    question: {id: q, type: ordering, prompt: P, items: [{id: a, text: A}, {id: b, text: B}, {id: c, text: C}, {id: d, text: D}], answer: [a, b, c, d], scoring: partial}
+    responses:
+      - {response: [a, b, c, d], result: [correct, 1]}
+      - {response: [b, a, c, d], result: [partial, 0.5]}
+      - {response: [d, a, b, c], result: [incorrect, 0]}
+      - {response: [a, b], result: [partial, 0.5]}
+      - {response: [a, a, c, d], result: [invalid, null]}
+  - id: essay
+    question: {id: q, type: essay, prompt: P}
+    responses:
+      - {response: Some text., result: [pending, null]}
+      - {response: " ", result: [unanswered, 0]}
+  - id: essay-completion
+    question: {id: q, type: essay, prompt: P, evaluation: completion}
+    responses:
+      - {response: Any text, result: [complete, null]}
+  - id: open-response-ungraded
+    question: {id: q, type: open_response, prompt: P}
+    responses:
+      - {response: Any text, result: [ungraded, null]}
+  - id: open-response-completion
+    question: {id: q, type: open_response, prompt: P, minimum_words: 4, minimum_sentences: 2, keywords: [force, mass]}
+    responses:
+      - {response: Force is mass. Times acceleration., result: [complete, null]}
+      - {response: Force is large. Times acceleration., result: [incomplete, null]}
+      - {response: Force is mass times acceleration, result: [incomplete, null]}
+  - id: expression-exact
+    question: {id: q, type: expression, prompt: "Expand.", answer: "x^2 + 2*x + 1", variables: [{id: x, minimum: -3, maximum: 3}]}
+    responses:
+      - {response: "x^2 + 2x + 1", result: [correct, 1]}
+      - {response: "(x + 1)^2", result: [correct, 1]}
+      - {response: "1 + x(x + 2)", result: [correct, 1]}
+      - {response: "x^2 + 2x", result: [incorrect, 0]}
+      - {response: "x^2 + 2x + 1 + 1/10000000000", result: [correct, 1]}
+      - {response: "y^2", result: [invalid, null]}
+      - {response: "x^2 +", result: [invalid, null]}
+      - {response: "", result: [unanswered, 0]}
+      - {response: 4, result: [invalid, null]}
+  - id: expression-two-variables
+    question: {id: q, type: expression, prompt: P, answer: "m*g*h", variables: [{id: m, minimum: 1, maximum: 5}, {id: g, minimum: 9, maximum: 10}, {id: h, minimum: 0, maximum: 20}]}
+    responses:
+      - {response: "g h m", result: [correct, 1]}
+      - {response: "mgh", result: [invalid, null]}
+      - {response: "m*9.81*h", result: [incorrect, 0]}
+  - id: expression-antiderivative
+    question:
+      id: q
+      type: expression
+      prompt: P
+      answer: "sin(2*x)/2"
+      equivalence: constant
+      variables: [{id: x, minimum: -3, maximum: 3}]
+      feedback_cases: [{answer: "2*sin(2*x)", feedback: Divide by the inner derivative.}]
+    responses:
+      - {response: "sin(2x)/2", result: [correct, 1]}
+      - {response: "sin(2x)/2 + C", result: [correct, 1]}
+      - {response: "sin(x)cos(x) + 7", result: [correct, 1]}
+      - {response: "-cos(x)^2/1 * tan(x) * -1 + 3", result: [correct, 1]}
+      - {response: "2sin(2x) - 4", result: [incorrect, 0], feedback: [Divide by the inner derivative.]}
+      - {response: "cos(2x)", result: [incorrect, 0]}
+      - {response: "sin(2x)/2 + K", result: [invalid, null]}
+  - id: expression-undefined-response
+    question: {id: q, type: expression, prompt: P, answer: "abs(x)", variables: [{id: x, minimum: -1, maximum: 1}]}
+    responses:
+      - {response: "sqrt(x^2)", result: [correct, 1]}
+      - {response: "x", result: [incorrect, 0]}
+      - {response: "sqrt(x)^2", result: [incorrect, 0]}
+  - id: expression-answer-partly-undefined
+    question: {id: q, type: expression, prompt: P, answer: "ln(x)", variables: [{id: x, minimum: -5, maximum: 5}]}
+    responses:
+      - {response: "ln(x^2)/2", result: [correct, 1]}
+  - id: expression-integer-variable
+    question: {id: q, type: expression, prompt: "The n-th term of 1, -1, 1, ...", answer: "(-1)^n", variables: [{id: n, minimum: 0, maximum: 20, integer: true}]}
+    responses:
+      - {response: "cos(n pi)", result: [correct, 1]}
+      - {response: "1 - 2mod(n, 2)", result: [correct, 1]}
+      - {response: "-(-1)^n", result: [incorrect, 0]}
+  - id: expression-without-variables
+    question: {id: q, type: expression, prompt: P, answer: "sqrt(2)/2"}
+    responses:
+      - {response: "1/sqrt(2)", result: [correct, 1]}
+      - {response: "sin(pi/4)", result: [correct, 1]}
+      - {response: "0.707", result: [incorrect, 0]}
+      - {response: "1/0", result: [incorrect, 0]}
+  - id: expression-with-tolerance
+    question: {id: q, type: expression, prompt: P, answer: "0.333*x", tolerance: {relative: 0.01}, variables: [{id: x, minimum: 1, maximum: 2}]}
+    responses:
+      - {response: "x/3", result: [correct, 1]}
+      - {response: "x/3 + 0.1", result: [incorrect, 0]}
+  - id: matrix-exact
+    question:
+      id: q
+      type: matrix
+      prompt: P
+      answer: [[1, 0], [0, "1/3"]]
+      feedback_cases: [{answer: [[1, 0], [0, 3]], feedback: Take the reciprocal.}]
+    responses:
+      - {response: [[1, 0], [0, 0.333333333]], result: [correct, 1]}
+      - {response: [["2/2", 0], [0, "1/3"]], result: [correct, 1]}
+      - {response: [[1, 0], [0, 0.33]], result: [incorrect, 0]}
+      - {response: [[1, 0], [0, 3]], result: [incorrect, 0], feedback: [Take the reciprocal.]}
+      - {response: [[1, 0], [0, null]], result: [incorrect, 0]}
+      - {response: [[null, null], [null, null]], result: [unanswered, 0]}
+      - {response: [[1, 0]], result: [invalid, null]}
+      - {response: [[1, 0], [0, "1/"]], result: [invalid, null]}
+      - {response: [[1, 0], [0, "x"]], result: [invalid, null]}
+  - id: matrix-partial
+    question: {id: q, type: matrix, prompt: P, answer: [[1], [2], [3], [4]], scoring: partial, tolerance: 0.1}
+    responses:
+      - {response: [[1.05], [2], [3.2], [null]], result: [partial, 0.5]}
+      - {response: [[1], [2], [3], [4]], result: [correct, 1]}
+      - {response: [[9], [9], [9], [9]], result: [incorrect, 0]}
+  - id: manipulative-exact
+    question:
+      id: q
+      type: manipulative
+      figure: sliders
+      prompt: P
+      checks:
+        - {expression: "total == 5", feedback: The total is not 5.}
+        - {expression: "on and mode == 2", feedback: Look at the switches.}
+      answer: {a: 4, "on": true, mode: 2}
+    responses:
+      - {response: {a: 4, "on": true, mode: 2}, result: [correct, 1]}
+      - {response: {a: 2, b: 3, "on": true, mode: 2}, result: [correct, 1]}
+      - {response: {a: 4, b: 1, "on": false, mode: 2}, result: [incorrect, 0], feedback: [Look at the switches.]}
+      - {response: {}, result: [incorrect, 0], feedback: [The total is not 5., Look at the switches.]}
+      - {response: {a: 40}, result: [invalid, null]}
+      - {response: {zeta: 1}, result: [invalid, null]}
+      - {response: {"on": 1}, result: [invalid, null]}
+      - {response: {mode: 3}, result: [invalid, null]}
+      - {response: null, result: [unanswered, 0]}
+  - id: manipulative-partial-weights
+    question:
+      id: q
+      type: manipulative
+      figure: sliders
+      prompt: P
+      scoring: partial
+      checks: [{expression: "a > 3", weight: 3}, {expression: "b > 3", feedback: Raise b.}]
+      answer: {a: 5, b: 5}
+    responses:
+      - {response: {a: 5}, result: [partial, 0.75], feedback: [Raise b.]}
+      - {response: {b: 5}, result: [partial, 0.25]}
+  - id: manipulative-end-state
+    question:
+      id: q
+      type: manipulative
+      figure: throw
+      prompt: Make the ball land 39 m to 42 m away.
+      checks: [{expression: "x >= 39 and x <= 42", feedback: Look at the landing point.}]
+      answer: {angle: 45}
+    responses:
+      - {response: {angle: 45}, result: [correct, 1]}
+      - {response: {angle: 40}, result: [correct, 1]}
+      - {response: {angle: 80}, result: [incorrect, 0], feedback: [Look at the landing point.]}
+  - id: observation
+    question:
+      id: q
+      type: observation
+      prompt: P
+      minimum_rows: 2
+      columns: [{id: t, label: Time, unit: s}, {id: note, label: Note, type: text}]
+    responses:
+      - {response: [{t: 0, note: start}, {t: 1.5, note: faster}], result: [complete, null]}
+      - {response: [{t: 0, note: start}, {t: null, note: faster}], result: [incomplete, null]}
+      - {response: [{t: 0, note: start}, {t: 1, note: " "}], result: [incomplete, null]}
+      - {response: [{t: "0", note: start}, {t: 1, note: x}], result: [incomplete, null]}
+      - {response: [{t: 0, note: a}, {t: 1, note: b}, {}], result: [complete, null]}
+      - {response: [{speed: 1}], result: [invalid, null]}
+      - {response: [], result: [unanswered, 0]}
+  - id: code-manual
+    question: {id: q, type: code, prompt: P, language: python, starter: "def f():\n    pass\n"}
+    responses:
+      - {response: "def f():\n    return 1", result: [pending, null]}
+  - id: code-completion
+    question: {id: q, type: code, prompt: P, language: python, starter: "def f():\n    pass\n", evaluation: completion}
+    responses:
+      - {response: "def f():\n    return 1", result: [complete, null]}
+      - {response: "def f():\n    pass", result: [incomplete, null]}
+      - {response: "\n", result: [unanswered, 0]}

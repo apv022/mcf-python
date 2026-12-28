@@ -1,0 +1,7 @@
+mcf: "1.1"
+kind: course
+id: invalid-answer-reference
+title: "Invalid answer reference"
+language: en
+chapters:
+  - source: chapters/test

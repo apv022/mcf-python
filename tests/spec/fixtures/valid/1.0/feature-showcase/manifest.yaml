@@ -1,0 +1,10 @@
+mcf: "1.0"
+id: feature-showcase
+title: "MCF 1.0 Feature Showcase"
+language: en
+description: "A compact course exercising core syntax."
+authors: ["MCF Project"]
+license: CC-BY-4.0
+version: "1.0.0"
+chapters:
+  - source: chapters/showcase

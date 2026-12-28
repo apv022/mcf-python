@@ -1,0 +1,8 @@
+mcf: "1.2-rc.1"
+kind: course
+id: org.example.downlevel
+title: "Downlevel"
+language: en
+version: "1.0.0"
+chapters:
+  - source: chapters/one

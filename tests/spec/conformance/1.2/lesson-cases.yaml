@@ -1,0 +1,280 @@
+# Whole lessons: fence recognition (Section 10), normalized blocks (Appendix A), features (Section 33.1), fallback
+# (Section 33.2), and rules across blocks. `body` is put into one practice activity with the ID `a` unless `lesson`
+# gives the full source. `expected` is the exact set of codes; without it the lesson is valid.
+cases:
+  - id: blocks-keep-their-place
+    body: |
+
+      Before.
+
+      ```mcf-figure
+      id: f
+      description: A line.
+      views: [{type: plot, x: {minimum: 0, maximum: 1}, y: {minimum: 0, maximum: 1}, marks: [{type: line, y: 0.5}]}]
+      ```
+      ```mcf-question
+      id: q
+      type: true_false
+      prompt: P
+      answer: true
+      ```
+
+      Between, with code:
+
+      ```python
+      print("x")
+      ```
+
+      ```mcf-question-ref
+      bank: org.example.bank
+      question: limit-001
+      ```
+
+      ```mcf-steps
+      id: s
+      title: T
+      steps: [{id: one, content: A, check: {id: c, type: numeric, prompt: P, answer: 1}}]
+      ```
+
+      After.
+    blocks:
+      - {kind: markdown, content: "Before."}
+      - kind: figure
+        figure:
+          id: f
+          description: A line.
+          views: [{type: plot, x: {minimum: 0, maximum: 1}, y: {minimum: 0, maximum: 1}, marks: [{type: line, y: 0.5}]}]
+      - {kind: question, id: q}
+      - {kind: markdown, content: "Between, with code:\n\n```python\nprint(\"x\")\n```"}
+      - {kind: question_ref, bank: org.example.bank, question: limit-001}
+      - kind: steps
+        steps: {id: s, title: T, steps: [{id: one, content: A, check: {id: c, type: numeric, prompt: P, answer: 1}}]}
+      - {kind: markdown, content: "After."}
+    question_types: [numeric, true_false]
+    features: [figure, figure.plot, steps]
+  - id: only-top-level-backtick-fences
+    body: |
+      ````markdown
+      ```mcf-figure
+      not: a figure
+      ```
+      ````
+
+      ~~~mcf-question
+      not: a question
+      ~~~
+
+      - ```mcf-steps
+        not: steps
+        ```
+
+      > ```mcf-figure
+      > not: a figure
+      > ```
+
+      ```mcf-quiz
+      reserved: later
+      ```
+
+          ```mcf-question
+          indented: code
+          ```
+    blocks:
+      - kind: markdown
+        content: "````markdown\n```mcf-figure\nnot: a figure\n```\n````\n\n~~~mcf-question\nnot: a question\n~~~\n\n- ```mcf-steps\n  not: steps\n  ```\n\n> ```mcf-figure\n> not: a figure\n> ```\n\n```mcf-quiz\nreserved: later\n```\n\n    ```mcf-question\n    indented: code\n    ```"
+    question_types: []
+    features: []
+  - id: indented-and-longer-fence
+    body: "  ````  mcf-question  \n  id: q\n  type: open_response\n  prompt: |-\n    ```text\n    code in a prompt\n    ```\n  ````\n"
+    blocks:
+      - {kind: question, id: q}
+    question_types: [open_response]
+    features: []
+  - id: markers-inside-fences-are-text
+    body: |
+      ```text
+      :::mcf-end
+      :::mcf-activity
+      ```
+    blocks:
+      - {kind: markdown, content: "```text\n:::mcf-end\n:::mcf-activity\n```"}
+    question_types: []
+    features: []
+  - id: figure-after-its-question
+    body: |
+      ```mcf-question
+      id: q
+      type: manipulative
+      figure: f
+      prompt: P
+      checks: [{expression: "a > 1"}]
+      answer: {a: 2}
+      ```
+      ```mcf-figure
+      id: f
+      description: A point.
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 2, step: 1}]
+      views: [{type: diagram, extent: {x: [0, 2], y: [0, 1]}, marks: [{type: point, x: "a", y: 0}]}]
+      ```
+    question_types: [manipulative]
+    features: [figure, figure.diagram]
+  - id: figure-yaml-broken
+    expected: [MCF_FIGURE_YAML_INVALID]
+    body: "```mcf-figure\nid: [\n```\n"
+  - id: figure-yaml-key-twice
+    expected: [MCF_FIGURE_YAML_INVALID]
+    body: "```mcf-figure\nid: f\nid: g\n```\n"
+  - id: figure-yaml-list
+    expected: [MCF_FIGURE_YAML_INVALID]
+    body: "```mcf-figure\n- id: f\n```\n"
+  - id: steps-yaml-broken
+    expected: [MCF_STEPS_INVALID]
+    body: "```mcf-steps\nid: [\n```\n"
+  - id: figure-and-steps-share-ids
+    expected: [MCF_ID_DUPLICATE]
+    body: |
+      ```mcf-steps
+      id: f
+      title: T
+      steps: [{id: one, content: A}]
+      ```
+      ```mcf-figure
+      id: f
+      description: A line.
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+      ```
+  - id: check-and-question-share-ids
+    expected: [MCF_ID_DUPLICATE]
+    body: |
+      ```mcf-steps
+      id: s
+      title: T
+      steps: [{id: one, content: A, check: {id: q, type: true_false, prompt: P, answer: true}}]
+      ```
+      ```mcf-question
+      {id: q, type: true_false, prompt: P, answer: true}
+      ```
+  - id: question-and-figure-may-share-an-id
+    body: |
+      ```mcf-figure
+      {id: same, description: A line., views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+      ```
+      ```mcf-question
+      {id: same, type: true_false, prompt: P, answer: true}
+      ```
+    question_types: [true_false]
+    features: [figure, figure.diagram]
+  - id: one-fault-is-reported-once
+    # The question depends on a figure that is itself invalid: only the figure is reported.
+    expected: [MCF_MODEL_INVALID]
+    body: |
+      ```mcf-figure
+      id: f
+      description: A run that cannot start.
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 2, step: 1}]
+      model: {time: {end: 1, step: 0.5}, state: [{id: y, initial: "1/a", rate: 1}]}
+      views: [{type: diagram, extent: {x: [0, 2], y: [0, 1]}, marks: [{type: point, x: "y", y: 0}]}]
+      ```
+      ```mcf-question
+      {id: q, type: manipulative, figure: f, prompt: P, checks: [{expression: "a > 1"}], answer: {a: 2}}
+      ```
+  - id: check-is-not-a-completion-target
+    expected: [MCF_COMPLETION_REFERENCE_UNRESOLVED]
+    lesson: |
+      ---
+      id: lesson
+      title: Lesson
+      completion: {all: [{question: c, requirement: answered}]}
+      ---
+      :::mcf-activity
+      type: notes
+      id: a
+      :::
+      ```mcf-steps
+      id: s
+      title: T
+      steps: [{id: one, content: A, check: {id: c, type: true_false, prompt: P, answer: true}}]
+      ```
+      :::mcf-end
+  - id: check-does-not-count-for-a-pool
+    expected: [MCF_QUESTION_POOL_INVALID]
+    lesson: |
+      ---
+      id: lesson
+      title: Lesson
+      ---
+      :::mcf-activity
+      type: practice
+      id: a
+      question_pool_size: 1
+      :::
+      ```mcf-steps
+      id: s
+      title: T
+      steps: [{id: one, content: A, check: {id: c, type: true_false, prompt: P, answer: true}}]
+      ```
+      :::mcf-end
+  - id: all-features
+    body: |
+      ```mcf-figure
+      id: f
+      description: Everything.
+      datasets: [{id: d, columns: [u], rows: [[1]]}]
+      model: {time: {end: 1, step: 0.5}, state: [{id: y, initial: 0, rate: 1}]}
+      views:
+        - {type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: data, dataset: d, x: "u", y: 0}]}
+        - {type: table, columns: [{label: y, expression: "y"}], repeat: {index: i, from: 1, to: 1}}
+        - {type: timeline, events: [{id: a, at: 1, date: "1", title: A}]}
+        - {type: flow, nodes: [{id: a, text: A}], edges: []}
+        - {type: circuit, components: [{type: node, at: [0, 0]}]}
+        - {type: space, x: {minimum: 0, maximum: 1}, y: {minimum: 0, maximum: 1}, z: {minimum: 0, maximum: 1}, marks: [{type: point, x: 0, y: 0, z: "y"}]}
+      ```
+      ```mcf-question
+      {id: q, type: numeric, prompt: P, answer: 1, feedback_cases: [{answer: 2, feedback: F}]}
+      ```
+    question_types: [numeric]
+    features: [feedback_cases, figure, figure.circuit, figure.data, figure.diagram, figure.flow, figure.model, figure.space, figure.table, figure.timeline]
+
+# MCF_FEATURE_FALLBACK (info): `reader` lists what a reader supports, `fallback` the IDs reported.
+fallbacks:
+  - id: unsupported-view-and-dependent-question
+    reader: {question_types: [numeric, manipulative, observation, true_false], features: [figure, figure.plot, steps]}
+    fallback: [f, q, r]
+    body: |
+      ```mcf-figure
+      id: f
+      description: A point.
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 2, step: 1}]
+      views:
+        - {type: plot, x: {minimum: 0, maximum: 2}, y: {minimum: 0, maximum: 1}, marks: [{type: point, x: "a", y: 0}]}
+        - {type: flow, nodes: [{id: a, text: A}], edges: []}
+      ```
+      ```mcf-figure
+      id: g
+      description: A line.
+      views: [{type: plot, x: {minimum: 0, maximum: 2}, y: {minimum: 0, maximum: 1}, marks: [{type: line, x: 0}]}]
+      ```
+      ```mcf-question
+      {id: q, type: manipulative, figure: f, prompt: P, checks: [{expression: "a > 1"}], answer: {a: 2}}
+      ```
+      ```mcf-question
+      {id: r, type: observation, figure: f, prompt: P, columns: [{id: a, label: a, expression: "a"}]}
+      ```
+      ```mcf-question
+      {id: s, type: observation, figure: f, prompt: P, columns: [{id: a, label: a}]}
+      ```
+      ```mcf-question
+      {id: u, type: true_false, figure: f, prompt: P, answer: true}
+      ```
+  - id: unsupported-steps-and-question-type
+    reader: {question_types: [numeric], features: [figure, figure.plot]}
+    fallback: [q, w]
+    body: |
+      ```mcf-steps
+      id: w
+      title: T
+      steps: [{id: one, content: A}]
+      ```
+      ```mcf-question
+      {id: q, type: matrix, prompt: P, answer: [[1]]}
+      ```

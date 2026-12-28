@@ -1,0 +1,7 @@
+mcf: "1.1"
+kind: course
+id: malformed-activity
+title: "Malformed activity"
+language: en
+chapters:
+  - source: chapters/test

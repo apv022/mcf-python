@@ -1,0 +1,4 @@
+id: bank
+title: "Bank"
+questions:
+  - {id: q, type: true_false, prompt: "P", answer: true, figure: f}

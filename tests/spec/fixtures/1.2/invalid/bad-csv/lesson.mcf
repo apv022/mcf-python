@@ -1,0 +1,15 @@
+---
+id: lesson
+title: "Lesson"
+---
+:::mcf-activity
+type: notes
+id: notes
+:::
+```mcf-figure
+id: f
+description: "A file with a word where a number belongs."
+datasets: [{id: d, columns: [a, b], source: assets/data.csv}]
+views: [{type: plot, x: {minimum: 0, maximum: 1}, y: {minimum: 0, maximum: 1}, marks: [{type: data, dataset: d, x: "a", y: "b"}]}]
+```
+:::mcf-end

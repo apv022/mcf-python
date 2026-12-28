@@ -1,0 +1,17 @@
+---
+id: lesson
+title: "Lesson"
+---
+
+:::mcf-activity
+type: notes
+id: notes
+:::
+
+In MCF 1.1 the next block is ordinary code, whatever it contains.
+
+```mcf-figure
+this: [is not a figure
+```
+
+:::mcf-end

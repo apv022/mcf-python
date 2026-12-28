@@ -8,12 +8,12 @@ import pytest
 
 from mcf_compiler.compiler import compile_course, compile_single_file
 
-from .conftest import NODE_REPOSITORY
+from .conftest import NODE_REPOSITORY, ROOT, needs_node_repository
 
 
 def test_end_to_end_output_and_library_preservation(tmp_path: Path) -> None:
-    compile_course(NODE_REPOSITORY / "examples/minimal", tmp_path)
-    compile_course(NODE_REPOSITORY / "examples/showcase", tmp_path)
+    compile_course(ROOT / "examples/minimal", tmp_path)
+    compile_course(ROOT / "examples/showcase", tmp_path)
     catalog = json.loads((tmp_path / "courses.json").read_text(encoding="utf-8"))
     assert [item["id"] for item in catalog] == ["minimal-course", "mcf-showcase"]
     target = tmp_path / "mcf-showcase"
@@ -30,11 +30,11 @@ def test_end_to_end_output_and_library_preservation(tmp_path: Path) -> None:
 
 
 def test_recompile_removes_stale_files_and_preserves_other_courses(tmp_path: Path) -> None:
-    first = compile_course(NODE_REPOSITORY / "examples/minimal", tmp_path)
+    first = compile_course(ROOT / "examples/minimal", tmp_path)
     stale = first.directory / "stale.txt"
     stale.write_text("stale", encoding="utf-8")
-    compile_course(NODE_REPOSITORY / "examples/showcase", tmp_path)
-    compile_course(NODE_REPOSITORY / "examples/minimal", tmp_path)
+    compile_course(ROOT / "examples/showcase", tmp_path)
+    compile_course(ROOT / "examples/minimal", tmp_path)
     assert not stale.exists()
     assert (tmp_path / "mcf-showcase/course.json").is_file()
     assert not list(tmp_path.glob(".minimal-course.tmp-*"))
@@ -42,7 +42,7 @@ def test_recompile_removes_stale_files_and_preserves_other_courses(tmp_path: Pat
 
 
 def test_mcf_10_standalone_mode_and_source_nonmutation(tmp_path: Path) -> None:
-    source = NODE_REPOSITORY / "examples/minimal"
+    source = ROOT / "examples/minimal"
     before = {
         path.relative_to(source): path.read_bytes() for path in source.rglob("*") if path.is_file()
     }
@@ -100,6 +100,7 @@ def test_embedded_data_escapes_script_terminators(minimal_course: Path, tmp_path
     assert html.count("<script>") == 1
 
 
+@needs_node_repository
 def test_python_course_data_matches_node_reference(tmp_path: Path) -> None:
     import shutil
     import subprocess
@@ -108,13 +109,13 @@ def test_python_course_data_matches_node_reference(tmp_path: Path) -> None:
         return
     python_output = tmp_path / "python"
     node_output = tmp_path / "node"
-    compile_course(NODE_REPOSITORY / "examples/showcase", python_output)
+    compile_course(ROOT / "examples/showcase", python_output)
     subprocess.run(
         [
             "node",
             str(NODE_REPOSITORY / "dist/src/cli.js"),
             "compile",
-            str(NODE_REPOSITORY / "examples/showcase"),
+            str(ROOT / "examples/showcase"),
             "--output",
             str(node_output),
         ],

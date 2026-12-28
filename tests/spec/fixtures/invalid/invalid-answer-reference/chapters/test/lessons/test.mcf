@@ -1,0 +1,23 @@
+---
+id: test
+title: "Test"
+---
+
+:::mcf-activity
+type: practice
+id: practice
+:::
+
+```mcf-question
+id: q1
+type: multiple_choice
+prompt: "The answer points to no option."
+options:
+  - id: a
+    text: "A"
+  - id: b
+    text: "B"
+answer: missing
+```
+
+:::mcf-end

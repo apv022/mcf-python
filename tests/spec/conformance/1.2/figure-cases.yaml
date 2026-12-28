@@ -1,0 +1,502 @@
+# Sections 28 to 30 and 37.1. Every case is one figure, validated alone: it has no package, so any
+# file is missing. `valid: true` means no diagnostics; `expected` is the exact set of codes.
+cases:
+  # Smallest figures of every view type
+  - id: plot-minimal
+    valid: true
+    figure:
+      id: f
+      description: A parabola.
+      views:
+        - type: plot
+          x: {minimum: -2, maximum: 2}
+          y: {minimum: 0, maximum: 4}
+          marks: [{type: function, expression: "x^2"}]
+  - id: diagram-every-mark
+    valid: true
+    figure:
+      id: f
+      description: One of each plane mark.
+      parameters: [{id: a, label: a, value: 1, minimum: 0, maximum: 2, step: 0.5}]
+      datasets: [{id: d, columns: [u, v], rows: [[0, 1], [1, null]]}]
+      model:
+        time: {end: 1, step: 0.1}
+        state: [{id: s, initial: 0, rate: 1}]
+      views:
+        - type: diagram
+          extent: {x: [-5, 5], y: [-5, 5]}
+          marks:
+            - {type: function, expression: "z^2", variable: z, domain: [0, "a"]}
+            - {type: parametric, x: "cos(u)", y: "sin(u)", variable: u, domain: [0, "2*pi"]}
+            - {type: area, expression: "x", to: "x^2", domain: [0, 1]}
+            - {type: contour, expression: "x*y", levels: [-1, 0, 1]}
+            - {type: vector_field, x: "-y", y: "x", columns: 5, rows: 5, length: uniform}
+            - {type: data, dataset: d, x: "u", y: "ln(v)", as: line}
+            - {type: trajectory, x: "t", y: "s"}
+            - {type: point, x: "a", y: 0, drag: [x], label: "P_1"}
+            - {type: segment, from: [0, 0], to: ["a", 1], line: dashed}
+            - {type: arrow, from: [0, 0], to: ["a", 1], label: F, value: "a", unit: N}
+            - {type: line, x: 1}
+            - {type: line, through: [0, 0], slope: "a"}
+            - {type: polyline, points: [[0, 0], [1, 1]]}
+            - {type: polygon, points: [[0, 0], [1, 0], [0, 1]], fill: true}
+            - {type: circle, center: [0, 0], radius: 1, series: 2, emphasis: strong}
+            - {type: ellipse, center: [0, 0], rx: 2, ry: 1, rotation: "pi/6"}
+            - {type: arc, center: [0, 0], radius: 1, start: 0, end: "pi/2"}
+            - {type: rectangle, from: ["i", 0], to: ["i + 1", "i^2"], repeat: {index: i, from: 0, to: 3}, when: "i != a"}
+            - {type: angle, vertex: [0, 0], from: [1, 0], to: [0, 1], label: "\u03b8"}
+            - {type: text, at: [0, 0], text: "x^2 at a", value: "a^2", align: start, detail: "Rich **detail**."}
+  - id: space-every-mark
+    valid: true
+    figure:
+      id: f
+      description: One of each mark in space.
+      model:
+        time: {end: 1, step: 0.5}
+        state: [{id: s, initial: 0, rate: 1}]
+      views:
+        - type: space
+          x: {minimum: -1, maximum: 1, label: x}
+          y: {minimum: -1, maximum: 1}
+          z: {minimum: 0, maximum: 2, unit: m}
+          camera: {azimuth: 30, elevation: 20}
+          marks:
+            - {type: surface, expression: "x^2 + y^2", domain: {x: [0, 1], y: [0, 1]}}
+            - {type: curve, x: "cos(u)", y: "sin(u)", z: "u", variable: u, domain: [0, 1]}
+            - {type: trajectory, x: "t", y: "s", z: 0}
+            - {type: point, x: 0, y: 0, z: 0}
+            - {type: segment, from: [0, 0, 0], to: [1, 1, 1]}
+            - {type: arrow, from: [0, 0, 0], to: [1, 1, 1]}
+            - {type: polygon, points: [[0, 0, 0], [1, 0, 0], [0, 1, 0]], fill: true}
+            - {type: text, at: [0, 0, 1], text: O}
+  - id: flow
+    valid: true
+    figure:
+      id: f
+      description: A loop.
+      views:
+        - type: flow
+          direction: right
+          nodes: [{id: a, text: Start, shape: terminal}, {id: b, text: "Done?", shape: decision, detail: Why.}]
+          edges: [{from: a, to: b}, {from: b, to: b, label: "no", line: dashed}]
+  - id: timeline
+    valid: true
+    figure:
+      id: f
+      description: Two events.
+      views:
+        - type: timeline
+          unit: year
+          events:
+            - {id: one, at: -340, date: c. 340 BCE, title: First}
+            - {id: two, range: {from: 1900, to: 1910}, date: 1900 to 1910, title: Second, series: 2}
+  - id: circuit
+    valid: true
+    figure:
+      id: f
+      description: A lamp with a switch.
+      parameters: [{id: on, label: Closed, type: boolean, value: false}]
+      views:
+        - type: circuit
+          components:
+            - {type: battery, from: [0, 3], to: [0, 0], label: V, value: 9, unit: V}
+            - {type: switch, from: [0, 0], to: [3, 0], closed: "on"}
+            - {type: lamp, from: [3, 0], to: [3, 3]}
+            - {type: wire, from: [3, 3], to: [0, 3]}
+            - {type: ground, at: [0, 3]}
+            - {type: node, at: [3, 0]}
+  - id: computed-table
+    valid: true
+    figure:
+      id: f
+      description: Squares.
+      views:
+        - type: table
+          columns: [{label: "$n$", expression: "n"}, {label: "$n^2$", expression: "n^2", unit: m}]
+          repeat: {index: n, from: 1, to: 10}
+  - id: choice-and-fallback
+    valid: true
+    figure:
+      id: f
+      title: Rich *title*
+      caption: A caption.
+      description: Choose a function.
+      parameters:
+        - {id: shape, label: Function, type: choice, value: 1, choices: [{value: 1, label: "$x$"}, {value: 2, label: "$x^2$"}]}
+      definitions: [{id: f, arguments: [x], expression: "if(shape == 1, x, x^2)"}, {id: area, expression: "sum(i, 1, 10, f(i/10))/10", label: Area}]
+      views:
+        - type: plot
+          x: {minimum: 0, maximum: 1, ticks: 0.25}
+          y: {minimum: 0, maximum: 1, ticks: [{value: 0.5, label: half}], grid: false}
+          marks: [{type: function, expression: "f(x)"}]
+      observations: [area, shape, {expression: "f(0.5)", label: At one half, unit: m}]
+      fallback: {text: A static note., table: {columns: [a, b], rows: [[1, one], [2, two]]}}
+  - id: log-axis
+    valid: true
+    figure:
+      id: f
+      description: A power law.
+      views:
+        - type: plot
+          x: {minimum: 1, maximum: 1000, scale: log}
+          y: {minimum: 0.1, maximum: 10, scale: log}
+          marks: [{type: function, expression: "x^0.3"}]
+  - id: t-is-an-ordinary-name-without-model
+    valid: true
+    figure:
+      id: f
+      description: A parameter called t.
+      parameters: [{id: t, label: t, value: 1, minimum: 0, maximum: 2}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: point, x: "t", y: 0}]}]
+  - id: local-names-hide-figure-names
+    valid: true
+    figure:
+      id: f
+      description: The variable x hides the state x.
+      model:
+        time: {end: 1, step: 0.5}
+        state: [{id: x, initial: 1, rate: "-x"}]
+      views:
+        - type: plot
+          x: {minimum: 0, maximum: 1}
+          y: {minimum: 0, maximum: 1}
+          marks: [{type: function, expression: "x^2"}, {type: point, x: "x", y: "x^2"}]
+  - id: undefined-coordinate-is-valid
+    valid: true
+    figure:
+      id: f
+      description: A point that does not exist at first.
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 1}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: point, x: "1/a", y: 0}]}]
+
+  # Types
+  - id: unknown-view
+    expected: [MCF_FIGURE_VIEW_UNSUPPORTED]
+    figure: {id: f, description: d, views: [{type: hologram}]}
+  - id: unknown-mark
+    expected: [MCF_FIGURE_VIEW_UNSUPPORTED]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: spiral}]}]}
+  - id: mark-of-another-view
+    expected: [MCF_FIGURE_VIEW_UNSUPPORTED]
+    figure:
+      id: f
+      description: d
+      views:
+        - type: space
+          x: {minimum: 0, maximum: 1}
+          y: {minimum: 0, maximum: 1}
+          z: {minimum: 0, maximum: 1}
+          marks: [{type: function, expression: "x"}]
+
+  # Shape
+  - id: description-missing
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: views-empty
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: []}
+  - id: unknown-field
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, script: alert(1), views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: color-is-not-a-field
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0, color: red}]}]}
+  - id: series-out-of-range
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0, series: 7}]}]}
+  - id: extent-reversed
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [1, 0], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: axis-empty-range
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: plot, x: {minimum: 1, maximum: 1}, y: {minimum: 0, maximum: 1}, marks: [{type: line, x: 0}]}]}
+  - id: log-axis-from-zero
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: plot, x: {minimum: 0, maximum: 1, scale: log}, y: {minimum: 0, maximum: 1}, marks: [{type: line, x: 0.5}]}]}
+  - id: contour-on-log-axis
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: plot, x: {minimum: 1, maximum: 9, scale: log}, y: {minimum: 0, maximum: 1}, marks: [{type: contour, expression: "x*y", levels: [1]}]}]}
+  - id: contour-levels-not-increasing
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: contour, expression: "x*y", levels: [2, 1]}]}]}
+  - id: line-with-two-forms
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0, y: 0}]}]}
+  - id: line-without-slope
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, through: [0, 0]}]}]}
+  - id: value-without-label
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0, value: 3}]}]}
+  - id: point-with-three-coordinates
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: segment, from: [0, 0, 0], to: [1, 1]}]}]}
+  - id: trajectory-without-model
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: trajectory, x: 0, y: 0}]}]}
+  - id: drag-of-an-expression
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure:
+      id: f
+      description: d
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 1}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: point, x: "2*a", y: 0, drag: [x]}]}]
+  - id: parameter-outside-range
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure:
+      id: f
+      description: d
+      parameters: [{id: a, label: a, value: 5, minimum: 0, maximum: 1}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: parameter-step-too-large
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure:
+      id: f
+      description: d
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 1, step: 2}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: parameter-without-range
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure:
+      id: f
+      description: d
+      parameters: [{id: a, label: a, value: 0}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: choice-value-not-listed
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure:
+      id: f
+      description: d
+      parameters: [{id: a, label: a, type: choice, value: 3, choices: [{value: 1, label: one}, {value: 2, label: two}]}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: choice-values-repeat
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure:
+      id: f
+      description: d
+      parameters: [{id: a, label: a, type: choice, value: 1, choices: [{value: 1, label: one}, {value: 1, label: two}]}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: boolean-parameter-with-number
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure:
+      id: f
+      description: d
+      parameters: [{id: a, label: a, type: boolean, value: 1}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: reserved-parameter-name
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure:
+      id: f
+      description: d
+      parameters: [{id: e, label: charge, value: 0, minimum: 0, maximum: 1}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: reserved-repeat-index
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0, repeat: {index: pi, from: 1, to: 2}}]}]}
+  - id: t-with-model
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure:
+      id: f
+      description: d
+      parameters: [{id: t, label: t, value: 1, minimum: 0, maximum: 2}]
+      model: {time: {end: 1, step: 0.5}, state: [{id: s, initial: 0, rate: 1}]}
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: fallback-empty
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, fallback: {}, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: fallback-table-ragged
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, fallback: {table: {columns: [a, b], rows: [[1]]}}, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: event-with-both-times
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: timeline, events: [{id: a, at: 1, range: {from: 1, to: 2}, date: "1", title: A}]}]}
+  - id: event-range-reversed
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: timeline, events: [{id: a, range: {from: 2, to: 1}, date: "1", title: A}]}]}
+  - id: component-diagonal
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: circuit, components: [{type: wire, from: [0, 0], to: [1, 1]}]}]}
+  - id: component-without-length
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: circuit, components: [{type: wire, from: [1, 1], to: [1, 1]}]}]}
+  - id: switch-without-state
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: circuit, components: [{type: switch, from: [0, 0], to: [1, 0]}]}]}
+  - id: closed-on-a-resistor
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: circuit, components: [{type: resistor, from: [0, 0], to: [1, 0], closed: true}]}]}
+  - id: ground-with-two-ends
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: circuit, components: [{type: ground, from: [0, 0], to: [1, 0]}]}]}
+  - id: table-without-repeat
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, views: [{type: table, columns: [{label: a, expression: 1}]}]}
+
+  # Models
+  - id: model-mixes-rate-and-next
+    expected: [MCF_MODEL_INVALID]
+    figure:
+      id: f
+      description: d
+      model: {time: {end: 1, step: 0.5}, state: [{id: a, initial: 0, rate: 1}, {id: b, initial: 0, next: 1}]}
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: model-end-not-on-grid
+    expected: [MCF_MODEL_INVALID]
+    figure:
+      id: f
+      description: d
+      model: {time: {end: 1, step: 0.3}, state: [{id: a, initial: 0, rate: 1}]}
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: model-decimal-grid-is-valid
+    valid: true
+    figure:
+      id: f
+      description: d
+      model: {time: {end: 0.7, step: 0.1, cursor: 0.7}, state: [{id: a, initial: 0, rate: 1}]}
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: model-cursor-after-end
+    expected: [MCF_MODEL_INVALID]
+    figure:
+      id: f
+      description: d
+      model: {time: {end: 1, step: 0.5, cursor: 2}, state: [{id: a, initial: 0, rate: 1}]}
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: model-without-state
+    expected: [MCF_MODEL_INVALID]
+    figure:
+      id: f
+      description: d
+      model: {time: {end: 1, step: 0.5}, state: []}
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: model-undefined-start
+    expected: [MCF_MODEL_INVALID]
+    figure:
+      id: f
+      description: d
+      model: {time: {end: 1, step: 0.5}, state: [{id: a, initial: "ln(0)", rate: 1}]}
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: state-named-t
+    expected: [MCF_MODEL_INVALID]
+    figure:
+      id: f
+      description: d
+      model: {time: {end: 1, step: 0.5}, state: [{id: t, initial: 0, rate: 1}]}
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+
+  # Datasets
+  - id: dataset-ragged
+    expected: [MCF_DATASET_INVALID]
+    figure:
+      id: f
+      description: d
+      datasets: [{id: d, columns: [a, b], rows: [[1, 2], [3]]}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: dataset-text-entry
+    expected: [MCF_DATASET_INVALID]
+    figure:
+      id: f
+      description: d
+      datasets: [{id: d, columns: [a], rows: [[one]]}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: dataset-rows-and-source
+    expected: [MCF_DATASET_INVALID]
+    figure:
+      id: f
+      description: d
+      datasets: [{id: d, columns: [a], rows: [[1]], source: assets/d.csv}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+
+  # Identity and references
+  - id: name-declared-twice
+    expected: [MCF_ID_DUPLICATE]
+    figure:
+      id: f
+      description: d
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 1}]
+      definitions: [{id: a, expression: 1}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: node-declared-twice
+    expected: [MCF_ID_DUPLICATE]
+    figure: {id: f, description: d, views: [{type: flow, nodes: [{id: a, text: A}, {id: a, text: B}], edges: []}]}
+  - id: edge-to-unknown-node
+    expected: [MCF_FIGURE_REFERENCE_UNRESOLVED]
+    figure: {id: f, description: d, views: [{type: flow, nodes: [{id: a, text: A}], edges: [{from: a, to: b}]}]}
+  - id: data-of-unknown-dataset
+    expected: [MCF_FIGURE_REFERENCE_UNRESOLVED]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: data, dataset: d, x: a, y: b}]}]}
+  - id: observation-unknown
+    expected: [MCF_FIGURE_REFERENCE_UNRESOLVED]
+    figure: {id: f, description: d, observations: [speed], views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: observation-of-a-boolean
+    expected: [MCF_FIGURE_REFERENCE_UNRESOLVED]
+    figure: {id: f, description: d, definitions: [{id: b, expression: "1 > 0"}], observations: [b], views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: image-missing
+    expected: [MCF_FILE_MISSING]
+    figure: {id: f, description: d, fallback: {image: assets/none.svg}, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: image-unknown-asset
+    expected: [MCF_ASSET_REFERENCE_UNRESOLVED]
+    figure: {id: f, description: d, fallback: {image: "asset:none"}, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: image-escapes-package
+    expected: [MCF_PATH_TRAVERSAL]
+    figure: {id: f, description: d, fallback: {image: ../secret.svg}, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: image-from-the-network
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: d, fallback: {image: "https://example.org/a.svg"}, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: dataset-file-missing
+    expected: [MCF_FILE_MISSING]
+    figure: {id: f, description: d, datasets: [{id: d, columns: [a], source: assets/d.csv}], views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+
+  # Expressions
+  - id: definition-used-before
+    expected: [MCF_EXPRESSION_INVALID]
+    figure: {id: f, description: d, definitions: [{id: a, expression: "b"}, {id: b, expression: 1}], views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: definition-recursive
+    expected: [MCF_EXPRESSION_INVALID]
+    figure: {id: f, description: d, definitions: [{id: f, arguments: [n], expression: "if(n > 0, f(n - 1), 0)"}], views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]}
+  - id: initial-uses-state
+    expected: [MCF_EXPRESSION_INVALID]
+    figure:
+      id: f
+      description: d
+      model: {time: {end: 1, step: 0.5}, state: [{id: a, initial: 0, rate: 1}, {id: b, initial: "a", rate: 1}]}
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: initial-uses-time-dependent-definition
+    expected: [MCF_EXPRESSION_INVALID]
+    figure:
+      id: f
+      description: d
+      definitions: [{id: g, expression: "2*t"}]
+      model: {time: {end: 1, step: 0.5}, state: [{id: a, initial: "g", rate: 1}]}
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: stop-is-a-number
+    expected: [MCF_EXPRESSION_INVALID]
+    figure:
+      id: f
+      description: d
+      model: {time: {end: 1, step: 0.5}, stop: "a", state: [{id: a, initial: 0, rate: 1}]}
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+  - id: when-is-a-number
+    expected: [MCF_EXPRESSION_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0, when: "1"}]}]}
+  - id: coordinate-is-a-boolean
+    expected: [MCF_EXPRESSION_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: "1 > 0"}]}]}
+  - id: time-without-model
+    expected: [MCF_EXPRESSION_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: "t"}]}]}
+  - id: mark-variable-in-when
+    expected: [MCF_EXPRESSION_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: function, expression: "x", when: "x > 0"}]}]}
+  - id: mark-variable-in-domain
+    expected: [MCF_EXPRESSION_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: function, expression: "x", domain: [0, "x"]}]}]}
+  - id: repeat-index-in-its-bound
+    expected: [MCF_EXPRESSION_INVALID]
+    figure: {id: f, description: d, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: "i", repeat: {index: i, from: 1, to: "i"}}]}]}
+  - id: dataset-column-outside-data-mark
+    expected: [MCF_EXPRESSION_INVALID]
+    figure:
+      id: f
+      description: d
+      datasets: [{id: d, columns: [u], rows: [[1]]}]
+      views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: "u"}]}]

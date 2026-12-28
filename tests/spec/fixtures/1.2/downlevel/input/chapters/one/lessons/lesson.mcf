@@ -1,0 +1,164 @@
+---
+id: lesson
+title: "Lesson"
+completion:
+  all:
+    - {activity: notes, requirement: viewed}
+    - {activity: test, requirement: passed, minimum_score: 0.5}
+    - any:
+        - {question: slope, requirement: passed}
+        - {question: speed, requirement: passed}
+---
+
+:::mcf-activity
+type: notes
+id: notes
+:::
+
+Before the figure.
+
+```mcf-figure
+id: line
+title: "A line $y = mx$"
+description: >-
+  A line through the origin [0, 0].
+  Raising m makes it *steeper*.
+caption: "Drag the slope."
+parameters:
+  - {id: m, label: Slope, value: 1, minimum: -5, maximum: 5, step: 0.5}
+  - {id: shown, label: Shown, type: boolean, value: true}
+views:
+  - type: plot
+    x: {minimum: -5, maximum: 5}
+    y: {minimum: -5, maximum: 5}
+    marks: [{type: function, expression: "m*x", when: "shown"}]
+fallback:
+  image: assets/line (1).svg
+  table: {columns: ["$m$", "a|b"], rows: [[0.5, "gentle"], [1e21, "steep|er"]]}
+  text: "Static **note**."
+```
+
+```mcf-figure
+id: bare
+description: "Only words: 5 $ a_b."
+views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0}]}]
+```
+
+```mcf-steps
+id: solve
+title: "Solve $2x = 4$"
+introduction: "Isolate $x$."
+steps:
+  - id: divide
+    title: "Divide"
+    content: "$x = 2$"
+    hint: "Both sides."
+    check:
+      id: check-choice
+      type: multiple_select
+      prompt: "Which are even?"
+      options: [{id: a, text: "2"}, {id: b, text: "3"}, {id: c, text: "4"}]
+      answer: [c, a]
+      explanation: "Divisible by two."
+    figure: {id: line, set: {m: 2}}
+  - id: verify
+    content: |-
+      Substitute.
+
+      :::mcf-end
+    check: {id: check-order, type: ordering, prompt: "Order.", items: [{id: x, text: "First"}, {id: y, text: "Second"}], answer: [y, x]}
+conclusion: "Done."
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: practice
+:::
+
+```mcf-question
+id: unchanged
+type: true_false
+prompt: "Nothing here is new."
+answer: true
+```
+
+```mcf-question
+id: speed
+type: numeric
+prompt: "Speed?"
+answer: 5
+unit: m/s
+figure: line
+feedback_cases:
+  - {answer: 50, feedback: "A factor of ten."}
+```
+
+```mcf-question
+id: slope
+type: manipulative
+figure: line
+prompt: "Make the slope 2 and hide the line."
+checks: [{expression: "m == 2 and not shown"}]
+answer: {shown: false, m: 2}
+hint: "Two controls."
+points: 3
+required: false
+```
+
+```mcf-question
+id: table
+type: observation
+prompt: "Record three slopes."
+figure: line
+minimum_rows: 3
+columns:
+  - {id: m, label: "Slope", expression: "m"}
+  - {id: t, label: "Time", unit: "s^2"}
+```
+
+```mcf-question
+id: program
+type: code
+prompt: "Add two numbers."
+language: python
+starter: |
+  def add(a, b):
+      pass
+solution: |
+  def add(a, b):
+      return a + b  # ```
+tests:
+  - {input: "1\n2", expected: "3", description: "Small numbers"}
+  - {expected: "`x`"}
+points: 2
+explanation: "Use `return`."
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: assessment
+id: test
+passing_score: 0.7
+:::
+
+```mcf-question
+id: derivative
+type: expression
+prompt: "Differentiate $x^2$."
+answer: "2*x"
+variables: [{id: x, minimum: -2, maximum: 2}]
+explanation: "Power rule."
+learning_outcomes: [power-rule]
+```
+
+```mcf-question
+id: inverse
+type: matrix
+prompt: "Invert."
+answer: [[1, "-1/2"], [0, 0.5]]
+```
+
+:::mcf-end

@@ -1,0 +1,109 @@
+---
+id: features
+title: "Core features"
+---
+
+:::mcf-activity
+type: notes
+id: rich-content
+:::
+
+# Rich content
+
+Inline math: $e^{i\pi}+1=0$.
+
+$$
+\int_0^1 x\,dx=\frac12
+$$
+
+| Type | Purpose |
+|---|---|
+| Notes | Instruction |
+| Practice | Formative work |
+| Assessment | Evaluation |
+
+```text
+MCF is readable source.
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: question-showcase
+:::
+
+```mcf-question
+id: mc
+type: multiple_choice
+prompt: "Choose A."
+options:
+  - id: a
+    text: "A"
+  - id: b
+    text: "B"
+answer: a
+```
+
+```mcf-question
+id: ms
+type: multiple_select
+prompt: "Choose A and B."
+options:
+  - id: a
+    text: "A"
+  - id: b
+    text: "B"
+answer: [a, b]
+```
+
+```mcf-question
+id: tf
+type: true_false
+prompt: "MCF is a source format."
+answer: true
+```
+
+```mcf-question
+id: num
+type: numeric
+prompt: "What is 1/2 as a decimal?"
+answer: 0.5
+tolerance: 0.001
+```
+
+```mcf-question
+id: short
+type: short_answer
+prompt: "Type MCF."
+answer: "MCF"
+```
+
+```mcf-question
+id: essay
+type: essay
+prompt: "Explain why portable course source matters."
+minimum_words: 20
+minimum_sentences: 2
+keywords: [portable, course, implementation]
+minimum_keywords: 2
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: assessment
+id: assessment-showcase
+passing_score: 0.5
+:::
+
+```mcf-question
+id: assessed
+type: true_false
+prompt: "A compiler is one kind of MCF reader."
+answer: true
+points: 2
+required: true
+```
+
+:::mcf-end

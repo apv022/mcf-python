@@ -1,0 +1,6 @@
+mcf: "1.2-rc.1"
+kind: question_bank
+id: org.example.derivatives
+title: "Derivatives"
+language: en
+entry: questions.yaml
