@@ -118,6 +118,10 @@ def question_types(version: str) -> dict[str, str]:
 # Stage: shape
 
 
+def _list(value: Any) -> list[Any]:
+    return value if isinstance(value, list) else []
+
+
 def _limit_faults(data: dict[str, Any]) -> Iterable[Fault]:
     def over(value: Any, maximum: int, what: str) -> Iterable[Fault]:
         if isinstance(value, list) and len(value) > maximum:
@@ -133,7 +137,7 @@ def _limit_faults(data: dict[str, Any]) -> Iterable[Fault]:
     elif kind == "matrix":
         cases = data.get("feedback_cases")
         answers = [data.get("answer")]
-        answers += [c.get("answer") for c in cases or [] if isinstance(c, dict)]
+        answers += [c.get("answer") for c in _list(cases) if isinstance(c, dict)]
         for answer in answers:
             yield from over(answer, 20, "rows")
             rows = answer if isinstance(answer, list) else []
