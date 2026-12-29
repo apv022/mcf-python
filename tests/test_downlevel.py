@@ -141,6 +141,14 @@ def test_a_reference_to_an_unknown_bank_keeps_the_score(tmp_path: Path) -> None:
     assert [change.file for change in downlevel_package(bank, tmp_path / "bank11")] == ["bank.yaml"]
 
 
+def test_a_code_block_does_not_become_a_question(tmp_path: Path) -> None:
+    block = "~~~mcf-question\nid: example\n~~~"
+    source = lesson_package(tmp_path / "in", f"{EXPRESSION}\n\n{block}")
+    downlevel_package(source, tmp_path / "out")
+    text = (tmp_path / "out/lesson.mcf").read_text()
+    assert "~~~text\nid: example\n~~~" in text
+
+
 def test_output_is_never_overwritten_and_only_1_2_is_converted(tmp_path: Path) -> None:
     source = lesson_package(tmp_path / "in", EXPRESSION)
     out = tmp_path / "out"

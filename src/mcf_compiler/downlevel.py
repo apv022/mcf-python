@@ -363,9 +363,12 @@ def convert_lesson(source: str, file: str, banks: Banks) -> tuple[str, list[Down
         header, header_differs = _read_yaml(activity.header)
         graded_before = graded_after = False
         for fence in fences:
+            first = activity.body_line - 1 + fence.first
+            if fence.marker == "~" and fence.info in {"mcf-question", "mcf-question-ref"}:
+                # An ordinary code block in 1.2, which a 1.1 reader takes for a question.
+                edits.append((first, first + 1, lines[first].replace(fence.info, "text")))
             if fence.marker != "`" or not fence.info.startswith("mcf-"):
                 continue
-            first = activity.body_line - 1 + fence.first
             last = activity.body_line - 1 + fence.last
             if fence.info in {"mcf-figure", "mcf-steps"}:
                 value = load_yaml(fence.content, version=SOURCE_VERSION)
