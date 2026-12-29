@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from mcf_compiler import validate_package
 from mcf_compiler.lesson import parse_lesson_source
 from mcf_compiler.model import ValidationError, ValidationIssue
 from mcf_compiler.parser import parse_course, validate_course
@@ -139,3 +140,61 @@ minimum_keywords: 3
         "Question IDs must be unique",
     ):
         assert expected in messages
+
+
+FIGURE = (
+    "parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 1}], description: D, "
+    "views: [{type: plot, x: {minimum: 0, maximum: 1}, y: {minimum: 0, maximum: 1}, "
+    "marks: [{type: function, expression: a}]}]"
+)
+
+
+@pytest.mark.parametrize(
+    ("fences", "expected"),
+    [
+        # Independent faults of one stage are reported together (Section 37.1).
+        (
+            "figure {id: f, description: D, views: [], model: "
+            "{time: {end: 1, step: 0.3}, state: [{id: x, initial: 0, rate: 0}]}}",
+            {"MCF_FIGURE_FIELDS_INVALID", "MCF_MODEL_INVALID"},
+        ),
+        ("figure {id: f, description: D, views: [{type: [plot]}]}", {"MCF_FIGURE_FIELDS_INVALID"}),
+        ("figure {id: f, description: D, views: [{type: ''}]}", {"MCF_FIGURE_VIEW_UNSUPPORTED"}),
+        # What a question says about a figure that has a fault elsewhere.
+        (
+            "figure {id: f, " + FIGURE.replace("expression: a", "expression: b") + "}\n"
+            "question {id: q, type: manipulative, figure: f, prompt: P, "
+            'checks: [{expression: "a > 0"}], answer: {c: 1}}',
+            {"MCF_EXPRESSION_INVALID", "MCF_FIGURE_REFERENCE_UNRESOLVED"},
+        ),
+        # The missing figure may be the one without an ID.
+        (
+            "figure {" + FIGURE + "}\n"
+            "question {id: q, type: true_false, figure: f, prompt: P, answer: true}",
+            {"MCF_FIGURE_FIELDS_INVALID"},
+        ),
+        (
+            "question {id: q, type: matrix, prompt: P, answer: [[1], [2]], "
+            "feedback_cases: [{answer: [[1]], feedback: F}]}",
+            {"MCF_QUESTION_FIELDS_INVALID"},
+        ),
+        (
+            "question {id: Q, type: true_false, prompt: P, answer: true}",
+            {"MCF_ID_INVALID"},
+        ),
+    ],
+)
+def test_faults_of_new_blocks(tmp_path: Path, fences: str, expected: set[str]) -> None:
+    (tmp_path / "manifest.yaml").write_text(
+        'mcf: "1.2-rc.1"\nkind: lesson\nid: org.example.one\ntitle: One\nlanguage: en\n'
+        "version: 1.0.0\nentry: lesson.mcf\n"
+    )
+    body = "".join(
+        "\n```mcf-{}\n{}\n```\n".format(*fence.split(" ", 1)) for fence in fences.split("\n")
+    )
+    (tmp_path / "lesson.mcf").write_text(
+        "---\nid: one\ntitle: One\n---\n:::mcf-activity\ntype: practice\nid: a\n:::\n"
+        f"{body}\n:::mcf-end\n"
+    )
+    result = validate_package(tmp_path)
+    assert {issue.code for issue in result.diagnostics} == expected, result.diagnostics

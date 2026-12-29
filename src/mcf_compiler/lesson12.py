@@ -17,13 +17,14 @@ from .figure_check import (
     REFERENCE,
     Fault,
     build_figure,
+    declared_parameters,
     deepest,
     repeated,
 )
 from .lesson_grammar import Fence, RawActivity
 from .model import Lesson, Question, ValidationIssue
 from .package_files import PackageFiles
-from .question import Figures, parse_question
+from .question import Figures, Parameters, parameters_of, parse_question, unknown_figure
 from .schema import error_message, schema_errors
 from .yaml_profile import diagnostic, parse_mcf_yaml
 
@@ -96,14 +97,13 @@ def _steps_reference_faults(data: dict[str, Any], figures: Figures) -> list[Faul
         link = step.get("figure")
         if link is None:
             continue
-        if link["id"] not in figures:
+        if unknown_figure(figures, link["id"]):
             faults.append(Fault(REFERENCE, f"The lesson has no figure {link['id']!r}."))
-            continue
-        figure = figures[link["id"]]
-        if figure is None:
+        parameters = parameters_of(figures, link["id"])
+        if parameters is None:
             continue  # the figure has faults of its own
         for name, value in link["set"].items():
-            parameter = figure.parameters.get(name)
+            parameter = parameters.get(name)
             if parameter is None:
                 message = f"The figure {link['id']!r} has no parameter {name!r}."
                 faults.append(Fault(REFERENCE, message))
@@ -128,7 +128,7 @@ class LessonBlocks:
         self.supported = supported
         self.version = version
         self.files = files
-        self.figures: dict[str, Figure | None] = {}
+        self.figures: dict[str, Figure | Parameters | None] = {}
         self.steps: list[tuple[dict[str, Any], int]] = []
         self.pending: list[list[tuple[dict[str, Any], int]]] = []
         """For each activity, its decoded question objects and their lines."""
@@ -244,8 +244,9 @@ class LessonBlocks:
         figure, faults = build_figure(data, self.files, self.file)
         self.report(faults, line, data.get("id"))
         validate_extensions(data.get("extensions"), self.issues, self.file, self.supported)
-        if isinstance(data.get("id"), str):
-            self.figures.setdefault(data["id"], figure)
+        name = data.get("id")
+        found = figure or declared_parameters(data)
+        self.figures.setdefault(name if isinstance(name, str) else "", found)
 
     def read_question(self, data: dict[str, Any], line: int) -> Question | None:
         question = parse_question(
@@ -292,4 +293,6 @@ class LessonBlocks:
         for name in repeated(name for name, _ in self.block_ids):
             line = next(line for other, line in reversed(self.block_ids) if other == name)
             self.add(DUPLICATE, f'The figure or steps ID "{name}" repeats.', line, name)
-        lesson.figures = {key: figure for key, figure in self.figures.items() if figure}
+        lesson.figures = {
+            key: figure for key, figure in self.figures.items() if isinstance(figure, Figure)
+        }

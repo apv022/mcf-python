@@ -88,7 +88,26 @@ PLAIN_FIELDS = (
     "tests",
 )
 
-Figures = Mapping[str, Figure | None]
+Parameters = dict[str, dict[str, Any]]
+Figures = Mapping[str, Figure | Parameters | None]
+"""The figures of a lesson. Of one with faults only the parameters are known, or nothing."""
+
+
+def sound_figure(figures: Figures, name: Any) -> Figure | None:
+    figure = figures.get(name)
+    return figure if isinstance(figure, Figure) else None
+
+
+def parameters_of(figures: Figures, name: Any) -> Parameters | None:
+    figure = figures.get(name)
+    return figure.parameters if isinstance(figure, Figure) else figure
+
+
+def unknown_figure(figures: Figures, name: str) -> bool:
+    """Whether a figure does not exist. One that lacks its ID, stored as "", may be the one."""
+    return name not in figures and "" not in figures
+
+
 """The figures of the lesson; None for one that has faults of its own."""
 
 
@@ -129,7 +148,7 @@ def _schema_faults(data: dict[str, Any], version: str) -> Iterable[Fault]:
         pattern = error.validator_value if error.validator == "pattern" else None
         if pattern == EXTENSION_PATTERN:
             code = "MCF_EXTENSION_NAME_INVALID"
-        elif pattern == ID_PATTERN and version == "1.1":
+        elif pattern == ID_PATTERN:
             code = "MCF_ID_INVALID"
         yield Fault(code, error_message(deepest(error)))
 
@@ -164,8 +183,10 @@ def _field_faults(data: dict[str, Any]) -> Iterable[str]:
                 yield f"Variable {variable['id']!r}: minimum must be below maximum."
     elif kind == "matrix":
         answers = [data["answer"], *(case["answer"] for case in data.get("feedback_cases", []))]
-        if any(len(row) != len(answer[0]) for answer in answers for row in answer):
+        if any(len(row) != len(answers[0][0]) for answer in answers for row in answer):
             yield "All rows of a matrix must have the same length."
+        if any(len(answer) != len(answers[0]) for answer in answers):
+            yield "The answer of a feedback case needs the shape of the answer."
         for key, size in (("row_labels", len(answers[0])), ("column_labels", len(answers[0][0]))):
             if key in data and len(data[key]) != size:
                 yield f"{key} needs {size} entries."
@@ -214,7 +235,8 @@ def _answer_faults(data: dict[str, Any]) -> Iterable[Fault]:
             yield Fault(ANSWER, "The answer names an unknown response.")
     elif kind == "ordering":
         assert isinstance(answer, list)
-        if sorted(answer) != sorted(item["id"] for item in data["items"]):
+        items = [item["id"] for item in data["items"]]
+        if not repeated(items) and sorted(answer) != sorted(items):
             yield Fault(ANSWER, "The answer must contain every item exactly once.")
 
 
@@ -225,14 +247,15 @@ def _figure_faults(data: dict[str, Any], figures: Figures, in_bank: bool) -> Ite
     if in_bank:
         yield Fault(REFERENCE, "A question in a question bank cannot refer to a figure.")
         return
-    if name not in figures:
+    if unknown_figure(figures, name):
         yield Fault(REFERENCE, f"The lesson has no figure {name!r}.")
+    if data["type"] != "manipulative":
         return
-    figure = figures[name]
-    if data["type"] != "manipulative" or figure is None:
+    parameters = parameters_of(figures, name)
+    if parameters is None:
         return
     for key, value in data["answer"].items():
-        parameter = figure.parameters.get(key)
+        parameter = parameters.get(key)
         if parameter is None:
             yield Fault(REFERENCE, f"The figure {name!r} has no parameter {key!r}.")
         elif not accepts(parameter, value) or not settable(parameter, value):
@@ -353,7 +376,7 @@ def question_faults(
     faults.extend(shape or (Fault(FIELDS, message) for message in _field_faults(data)))
     if faults:
         return faults
-    faults = list(_identity_faults(data)) or list(_answer_faults(data))
+    faults = [*_identity_faults(data), *_answer_faults(data)]
     known = figures or {}
     if candidate:
         faults.extend(_figure_faults(data, known, in_bank))
@@ -362,7 +385,7 @@ def question_faults(
             faults.extend(Fault(e.code, str(e)) for e in files.rich_faults(text, file))
     if faults or not candidate:
         return faults
-    figure = known.get(data.get("figure", ""))
+    figure = sound_figure(known, data.get("figure"))
     faults = list(_expression_faults(data, figure))
     if faults:
         return faults
