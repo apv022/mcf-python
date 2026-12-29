@@ -241,7 +241,9 @@ def _answer_faults(data: dict[str, Any]) -> Iterable[Fault]:
         assert isinstance(answer, list)
         items = [item["id"] for item in data["items"]]
         # With repeated items only unknown names are a fault of the answer itself.
-        if not set(answer) <= set(items) or not repeated(items) and sorted(answer) != sorted(items):
+        if not set(answer) <= set(items) or (
+            not repeated(items) and sorted(answer) != sorted(items)
+        ):
             yield Fault(ANSWER, "The answer must contain every item exactly once.")
 
 
