@@ -13,9 +13,10 @@ State of the branch `mcf-1.2-candidate`, version 1.2.0rc1, written against mcf-s
 - Static reader: figures as title, image, table, text, description, caption; steps in full and in
   order; new question types with prompt, note, and answer to open. `MCF_FEATURE_FALLBACK` is
   reported for each. `render12.py`.
-- Optional interactive figures: after `python scripts/update_figures.py DIR` the package holds
-  figures.js (it defines `MCFFigures`) and figures.css, compiled pages mount them, and the
-  capability declaration lists the figure features. Without them everything above still works.
+- Interactive figures: `assets/figures` holds figures.js (it defines `MCFFigures`) and figures.css
+  from the figure runtime of mcf-npm. Compiled pages mount them, and the capability declaration
+  lists the figure features. `python scripts/update_figures.py DIR` replaces them; without the two
+  files everything above still works.
 
 ## Decisions
 
@@ -27,7 +28,9 @@ State of the branch `mcf-1.2-candidate`, version 1.2.0rc1, written against mcf-s
 
 ## Open
 
-- The runtime is not in the package yet; run `scripts/update_figures.py` when it is released.
+- Worked examples and the new question types stay static in the browser, also with the runtime.
+- Faults hidden by another one: with an invalid question ID, `jsonschema` does not reach unknown
+  fields, so they appear only after the ID is fixed.
 - The vendored player moves questions behind the other content of their activity, as in 1.1.
 - No writer for general packages, and no static drawing of figures without a fallback image.
 - One case of the corpus (`v: .inf`) contradicts Section 4 and is an expected failure.

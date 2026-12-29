@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from mcf_compiler import compile_course, compile_single_file, compiler, render12
+from mcf_compiler import compile_course, compile_single_file, compiler
 from mcf_compiler.package import capabilities
 
 from .conftest import SPEC_REPOSITORY
@@ -23,7 +23,15 @@ def page_data(text: str) -> dict:
     return json.loads(found[1])
 
 
-def test_everything_is_shown_and_nothing_is_counted_as_wrong(tmp_path: Path) -> None:
+def set_runtime(monkeypatch: pytest.MonkeyPatch, present: bool) -> None:
+    for module in ("compiler", "render12", "features"):
+        monkeypatch.setattr(f"mcf_compiler.{module}.has_figure_runtime", lambda: present)
+
+
+def test_everything_is_shown_and_nothing_is_counted_as_wrong(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    set_runtime(monkeypatch, False)
     result = compile_course(FIXTURE, tmp_path)
     page = (result.directory / "lessons/lesson.html").read_text(encoding="utf-8")
     figure = page[page.index('<div class="mcf-figure"') : page.index('data-mcf-figure="bare"')]
@@ -64,6 +72,7 @@ def test_everything_is_shown_and_nothing_is_counted_as_wrong(tmp_path: Path) -> 
 def test_the_runtime_is_embedded_when_it_is_packaged(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    set_runtime(monkeypatch, False)
     assert (
         "data-figure-context"
         not in compile_single_file(FIXTURE, tmp_path / "a.html").file.read_text()
@@ -71,8 +80,7 @@ def test_the_runtime_is_embedded_when_it_is_packaged(
     original = compiler._figure_file
     texts = {"figures.js": "MCFFigures = {};", "figures.css": ".mcf-ui {}"}
     monkeypatch.setattr(compiler, "_figure_file", lambda name: texts.get(name) or original(name))
-    monkeypatch.setattr(compiler, "has_figure_runtime", lambda: True)
-    monkeypatch.setattr(render12, "has_figure_runtime", lambda: True)
+    set_runtime(monkeypatch, True)
     result = compile_course(FIXTURE, tmp_path / "out")
     page = (result.directory / "lessons/lesson.html").read_text(encoding="utf-8")
     assert '<script src="../figures.js"></script>' in page
@@ -97,6 +105,7 @@ def test_the_showcase_compiles(tmp_path: Path) -> None:
 
 
 def test_capabilities_do_not_claim_static_figures(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert ("figure" in capabilities()["features"]) is render12.has_figure_runtime()
-    monkeypatch.setattr("mcf_compiler.features.has_figure_runtime", lambda: True)
+    set_runtime(monkeypatch, False)
+    assert "figure" not in capabilities()["features"]
+    set_runtime(monkeypatch, True)
     assert {"figure", "figure.space", "figure.model"} <= set(capabilities()["features"])

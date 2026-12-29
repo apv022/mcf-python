@@ -78,7 +78,8 @@ print(result.status, result.fraction)
 The compiled reader is static for them: a figure shows its fallback image, table, and description,
 a worked example shows every step, and the new question types show their prompt and, on request,
 the answer. It says so for each block (`MCF_FEATURE_FALLBACK`, information only). Figures become
-interactive if you package the figure runtime: `python scripts/update_figures.py DIRECTORY`.
+interactive in the browser through the packaged figure runtime (`python scripts/update_figures.py
+DIRECTORY` replaces it), and keep the static form without scripts and in print.
 
 `mcf downlevel` writes a 1.1 package for readers without 1.2 and prints what was lost. Give the
 banks that the package uses with `--package`. The output directory must be new or empty.

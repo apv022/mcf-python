@@ -6,8 +6,8 @@
   `expression`, `matrix`, `manipulative`, `observation`, and `code`, and feedback cases.
 - Evaluate expressions, figures, models, and responses from Python.
 - Add `mcf downlevel` and `downlevel_package()`, which write MCF 1.1 and report every loss.
-- Show the new blocks in their static form in compiled courses; mount interactive figures when
-  the figure runtime is packaged (`scripts/update_figures.py`).
+- Show the new blocks in their static form in compiled courses; make figures
+  interactive with the packaged figure runtime (`scripts/update_figures.py`).
 - Follow the YAML profile, lesson grammar, and activity, question, and asset rules of the
   specification in 1.0 and 1.1 packages more closely.
 
