@@ -114,9 +114,7 @@ def _longest_run(text: str) -> int:
 
 
 def code_span(text: str) -> str:
-    ticks = "`"
-    while re.search(f"(?<!`){ticks}(?!`)", text):
-        ticks += "`"
+    ticks = "`" * (_longest_run(text) + 1)
     pad = " " if text.startswith(("`", " ")) or text.endswith(("`", " ")) else ""
     return f"{ticks}{pad}{text}{pad}{ticks}"
 
