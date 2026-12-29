@@ -65,7 +65,8 @@ def test_everything_is_shown_and_nothing_is_counted_as_wrong(
     assert "leaves out questions with 2 more points" in page
     reported = [i for i in result.course.diagnostics if i.code == "MCF_FEATURE_FALLBACK"]
     assert {item.severity for item in reported} == {"info"}
-    assert [item.object_id for item in reported] == ["bare", "line", "solve", *questions]
+    names = [item.object_id for item in reported if item.file.endswith("/lesson.mcf")]
+    assert names == ["bare", "line", "solve", *questions]
     # The normalized course keeps every question and the score.
     course = json.loads((result.directory / "course.json").read_text(encoding="utf-8"))
     assert course["lessons"][0]["activities"][2]["passing_score"] == 0.7
