@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import html
 import re
 from urllib.parse import parse_qs, quote, urlparse
 
@@ -10,7 +9,9 @@ import bleach
 from latex2mathml.converter import convert as mathml
 from markdown_it import MarkdownIt
 
+from .html_text import escape
 from .model import Course, Lesson, Question
+from .render12 import figure_html, steps_html, supported, unsupported_question_html
 
 MARKDOWN = MarkdownIt("commonmark", {"html": True}).enable("table")
 MEDIA_RE = re.compile(r"@\[(audio|video)\]\((\S+)(?:\s+(?:\"([^\"]*)\"|'([^']*)'))?\)")
@@ -75,7 +76,7 @@ ALLOWED_TAGS = set(bleach.sanitizer.ALLOWED_TAGS) | {
     "annotation",
 }
 ALLOWED_ATTRIBUTES: dict[str, list[str]] = {
-    "*": ["class", "data-mcf-question"],
+    "*": ["class", "data-mcf-question", "data-mcf-figure", "data-mcf-steps"],
     "img": ["src", "alt", "title", "loading"],
     "audio": ["src", "controls", "preload"],
     "video": ["src", "controls", "preload"],
@@ -99,12 +100,6 @@ ALLOWED_ATTRIBUTES: dict[str, list[str]] = {
     "mtable": ["columnalign", "rowspacing", "columnspacing"],
     "mtd": ["columnalign", "rowalign"],
 }
-
-
-def escape(value: object) -> str:
-    return html.escape(str(value if value is not None else ""), quote=True).replace(
-        "&#x27;", "&#39;"
-    )
 
 
 def safe_url(url: str) -> str:
@@ -243,7 +238,23 @@ def rich(source: str, lesson: Lesson, course: Course) -> str:
     )
 
 
+def package_url(target: str, course: Course) -> str:
+    """The address, seen from a lesson page, of a package path or `asset:ID`."""
+    if target.startswith("asset:"):
+        name = target.removeprefix("asset:")
+        target = next(asset["source"] for asset in course.assets or [] if asset["id"] == name)
+    return f"../{target}"
+
+
 def question_html(question: Question, lesson: Lesson, course: Course, *, assessment: bool) -> str:
+    figure_link = ""
+    if question.figure is not None:
+        anchor = f"figure-{escape(lesson.id)}-{escape(question.figure)}"
+        figure_link = f'<p><a href="#{anchor}">Figure for this question</a></p>\n'
+    if not supported(question):
+        return unsupported_question_html(
+            question, lesson, lambda source: rich(source, lesson, course), figure_link
+        )
     name = f"{lesson.id}-{question.id}"
     if question.type in {"multiple_choice", "multiple_select"}:
         input_type = "checkbox" if question.type == "multiple_select" else "radio"
@@ -339,7 +350,7 @@ def question_html(question: Question, lesson: Lesson, course: Course, *, assessm
     rubric = _resolve_rubric(question.rubric, lesson, course)
     return f"""<section class="question" data-id="{escape(question.id)}"
   data-type="{escape(question.type)}">
-  <div class="prompt">{rich(question.prompt, lesson, course)}</div>
+  <div class="prompt">{rich(question.prompt, lesson, course)}</div>{figure_link}
   <div class="responses">{control}</div>
   <div class="question-actions">{hint_button}{check_button}</div>
   {hint}
@@ -446,6 +457,13 @@ def _assignment_html(activity: object, lesson: Lesson, course: Course) -> str:
 
 def lesson_body(lesson: Lesson, course: Course) -> str:
     sections: list[str] = []
+
+    def as_html(source: str) -> str:
+        return rich(source, lesson, course)
+
+    def address(target: str) -> str:
+        return package_url(target, course)
+
     for activity in lesson.activities:
         body = rich(activity.content, lesson, course)
         for question in activity.questions:
@@ -453,6 +471,15 @@ def lesson_body(lesson: Lesson, course: Course) -> str:
                 f'<div data-mcf-question="{question.id}"></div>',
                 question_html(question, lesson, course, assessment=activity.type == "assessment"),
             )
+        for block in activity.blocks or []:
+            if block["kind"] in {"figure", "steps"}:
+                data = block[block["kind"]]
+                shown = (
+                    figure_html(data, lesson, as_html, address)
+                    if block["kind"] == "figure"
+                    else steps_html(data, lesson, as_html)
+                )
+                body = body.replace(f'<div data-mcf-{block["kind"]}="{data["id"]}"></div>', shown)
         type_label = (
             ""
             if activity.type == "notes"

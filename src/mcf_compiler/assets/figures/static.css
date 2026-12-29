@@ -1,0 +1,44 @@
+/* Figures, worked examples, and questions that this reader shows in their static form. */
+.mcf-figure,
+.mcf-steps,
+.mcf-static-question {
+  margin: 1.5rem 0;
+}
+.mcf-figure img {
+  max-width: 100%;
+  height: auto;
+}
+.mcf-figure-title {
+  font-weight: 700;
+}
+.mcf-figure-table {
+  overflow-x: auto;
+}
+.mcf-figure-table th,
+.mcf-figure-table td {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line);
+}
+.mcf-figure-description,
+.mcf-figure-caption {
+  color: var(--muted);
+}
+.mcf-steps > ol {
+  padding-left: 0;
+  list-style: none;
+}
+.mcf-step,
+.mcf-static-question {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.mcf-step pre,
+.mcf-static-question pre {
+  overflow-x: auto;
+}
+/* Long formulas scroll inside their paragraph instead of widening the page. */
+.lesson p:has(> .katex) {
+  overflow-x: auto;
+}

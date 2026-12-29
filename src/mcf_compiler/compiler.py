@@ -8,15 +8,19 @@ import os
 import re
 import shutil
 import tempfile
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from importlib.resources import as_file, files
 from pathlib import Path
 from typing import Any, cast
 
+from .features import READER_QUESTION_TYPES, fallbacks, has_figure_runtime, reader_features
+from .html_text import escape
 from .model import Activity, Course, Lesson, ValidationError, ValidationIssue
 from .package import ParseOptions, parse_course
 from .references import markdown_references
-from .render import encoded_lesson_id, escape, lesson_body, page
+from .render import encoded_lesson_id, lesson_body, package_url, page
+from .render12 import package_targets, reader_lesson, rich_strings
+from .yaml_profile import diagnostic
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,7 +55,8 @@ def _activity_data(activity: Activity) -> dict[str, Any]:
 
 
 def _lesson_data(lesson: Lesson) -> dict[str, Any]:
-    value = asdict(lesson)
+    value = asdict(replace(lesson, figures={}, checks={}))
+    del value["figures"], value["checks"]  # the blocks hold them as authored
     metadata = value.pop("metadata", {})
     value.update(metadata)
     value["activities"] = [_activity_data(activity) for activity in lesson.activities]
@@ -128,6 +133,27 @@ def course_data(course: Course) -> dict[str, Any]:
     )
 
 
+def reader_data(course: Course) -> dict[str, Any]:
+    """The part of the normalized data that the browser runtime works with."""
+    data = course_data(course)
+    if course.mcf != "1.2-rc.1":
+        return data
+    data["lessons"] = [reader_lesson(lesson) for lesson in data["lessons"]]
+    data["chapters"] = [{**chapter, "lessons": []} for chapter in data["chapters"]]
+    data.pop("lesson", None)
+    return data
+
+
+def _report_fallbacks(course: Course) -> None:
+    features = reader_features()
+    for lesson in unique_lessons(course):
+        for name in fallbacks(lesson, READER_QUESTION_TYPES, features):
+            message = f'The reader shows the static form of "{name}".'
+            course.diagnostics.append(
+                diagnostic("MCF_FEATURE_FALLBACK", lesson.source, message, "info", name)
+            )
+
+
 def _kind_label(course: Course) -> str:
     return str(course.metadata.get("_source_kind", "course"))
 
@@ -161,7 +187,21 @@ def _copy_packaged_file(relative: str, target: Path) -> None:
 def reader_styles() -> str:
     styles = files("mcf_compiler").joinpath("assets", "reader", "styles")
     names = sorted(item.name for item in styles.iterdir() if item.name.endswith(".css"))
-    return "\n".join(styles.joinpath(name).read_text(encoding="utf-8") for name in names)
+    texts = [styles.joinpath(name).read_text(encoding="utf-8") for name in names]
+    return "\n".join([*texts, _figure_file("static.css")])
+
+
+def _figure_file(name: str) -> str:
+    return files("mcf_compiler").joinpath("assets", "figures", name).read_text(encoding="utf-8")
+
+
+def _uses_runtime(course: Course) -> bool:
+    lessons = unique_lessons(course)
+    return has_figure_runtime() and any(lesson.figures for lesson in lessons)
+
+
+def _runtime_script() -> str:
+    return _figure_file("figures.js") + "\n" + _figure_file("boot.js")
 
 
 def _copy_packaged_tree(relative: str, target: Path) -> None:
@@ -200,7 +240,10 @@ def _copy_referenced_files(course: Course, target: Path) -> None:
     if course.cover and not course.cover.lower().startswith(("http:", "https:")):
         _copy_course_file(course, course.root / course.cover, target)
     for lesson in unique_lessons(course):
-        fields: list[str] = []
+        fields: list[str] = list(rich_strings(lesson))
+        for target_name in package_targets(lesson):
+            package_path = package_url(target_name, course).removeprefix("../")
+            _copy_course_file(course, course.root / package_path, target)
         for activity in lesson.activities:
             fields.append(activity.content)
             for question in activity.questions:
@@ -326,7 +369,7 @@ def lesson_page(course: Course, lesson: Lesson, index: int, lessons: list[Lesson
 </main>
 </div>
 <script>
-window.MCF_COURSE = {_json(course_data(course))};
+window.MCF_COURSE = {_json(reader_data(course))};
 </script>"""
     html = page(
         f"{lesson.title} · {course.title}",
@@ -336,6 +379,10 @@ window.MCF_COURSE = {_json(course_data(course))};
         "../player.js",
         "../katex/katex.min.css",
     )
+    if _uses_runtime(course):
+        link = '  <link rel="stylesheet" href="../figures.css">\n'
+        html = html.replace("</head>", f"{link}</head>", 1)
+        html = html.replace("</body>", '<script src="../figures.js"></script>\n</body>')
     return html.replace("<body>", f'<body data-lesson="{escape(lesson.id)}">', 1)
 
 
@@ -397,6 +444,7 @@ def compile_course(
     options: ParseOptions | None = None,
 ) -> CompileResult:
     course = parse_course(input_path, options)
+    _report_fallbacks(course)
     output_root = Path(output).expanduser().resolve()
     _assert_safe_library_output(course, output_root)
     if output_root.exists() and not output_root.is_dir():
@@ -415,6 +463,9 @@ def compile_course(
         )
         _atomic_write(staging / "styles.css", reader_styles())
         _copy_packaged_file("reader/player.js", staging / "player.js")
+        if _uses_runtime(course):
+            _atomic_write(staging / "figures.js", _runtime_script())
+            _atomic_write(staging / "figures.css", _figure_file("figures.css"))
         _copy_packaged_tree("katex", staging / "katex")
         _copy_source_assets(course, staging)
         _copy_referenced_files(course, staging)
@@ -450,7 +501,7 @@ Start {_kind_label(course)}</a></p>
 </main>
 </div>
 <script>
-window.MCF_COURSE = {_json(data)};
+window.MCF_COURSE = {_json(reader_data(course))};
 </script>"""
         _atomic_write(
             staging / "index.html",
@@ -531,13 +582,13 @@ def compile_single_file(
     options: ParseOptions | None = None,
 ) -> SingleFileResult:
     course = parse_course(input_path, options)
+    _report_fallbacks(course)
     root = course.root.resolve()
     target = Path(output).expanduser().resolve()
     if target == root or root in target.parents:
         raise ValueError("Standalone output must not be inside the source course package.")
     lessons = unique_lessons(course)
     sections = []
-    data = course_data(course)
     for index, lesson in enumerate(lessons):
         description = f"<p>{escape(lesson.description)}</p>" if lesson.description else ""
         sections.append(
@@ -559,7 +610,7 @@ def compile_single_file(
         f"<h2>{_kind_label(course).title()} complete</h2>"
         f"<p>{escape(course.title)}</p><p>Completed <span data-completion-date></span></p>"
         "</div></div></main></div>"
-        f"<script>window.MCF_COURSE = {_json(data)};</script>"
+        f"<script>window.MCF_COURSE = {_json(reader_data(course))};</script>"
     )
     html = page(
         course.title, course.language, body, "styles.css", "player.js", "katex/katex.min.css"
@@ -583,5 +634,9 @@ def compile_single_file(
     html = re.sub(r'<script src="[^"]+"></script>\s*', "", html)
     html = html.replace("</head>", f"<style>{styles}</style><style>{katex}</style></head>")
     html = html.replace("</body>", f"<script>{player}</script></body>")
+    if _uses_runtime(course):
+        script = _runtime_script().replace("</script", "<\\/script")
+        html = html.replace("</head>", f"<style>{_figure_file('figures.css')}</style></head>", 1)
+        html = html.replace("</body>", f"<script>{script}</script></body>")
     _atomic_write(target, html)
     return SingleFileResult(course=course, file=target)

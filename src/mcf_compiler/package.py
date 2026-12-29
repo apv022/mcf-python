@@ -6,7 +6,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, cast
 
-from .features import READER_FEATURES, READER_QUESTION_TYPES
+from .features import READER_QUESTION_TYPES, reader_features
 from .model import Chapter, Course, Lesson, McfPackage, ValidationError, ValidationIssue
 from .package_reader import PackageSource, open_package_source
 from .parser import parse_course10
@@ -272,7 +272,8 @@ def capabilities(implementation_version: str = "0.0.0") -> dict[str, Any]:
     """The capability declaration of the validator together with its static reader.
 
     The question types and features added in MCF 1.2 are validated and can be evaluated from
-    Python, but the reader shows their fallback, so they are not listed (Section 20).
+    Python, but the reader shows their fallback, so they are not listed (Section 20). Figures
+    are listed when the interactive runtime is packaged.
     """
     return {
         "mcf_capabilities": "1.2-rc.1",
@@ -282,7 +283,7 @@ def capabilities(implementation_version: str = "0.0.0") -> dict[str, Any]:
         "package_kinds": ["course", "module", "lesson", "question_bank", "asset_collection"],
         "question_types": list(READER_QUESTION_TYPES),
         "activity_types": ["notes", "practice", "assessment", "assignment"],
-        "features": list(READER_FEATURES),
+        "features": reader_features(),
         "extensions": [],
     }
 

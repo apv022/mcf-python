@@ -99,6 +99,11 @@ def _print_diagnostics(items: list[ValidationIssue], output_format: str) -> None
         )
 
 
+def _print_fallbacks(items: list[ValidationIssue]) -> None:
+    found = [item for item in items if item.code == "MCF_FEATURE_FALLBACK"]
+    _print_diagnostics(found, "text")
+
+
 def _exit_code(items: list[ValidationIssue]) -> int:
     codes = {item.code for item in items}
     if "MCF_VERSION_UNSUPPORTED" in codes:
@@ -240,12 +245,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("The content differs, so choose a new package version before publishing.")
         elif arguments.single_file:
             single_result = compile_single_file(arguments.input, arguments.single_file, options)
+            _print_fallbacks(single_result.course.diagnostics)
             print(
                 f"Compiled MCF {single_result.course.mcf} "
                 f"{single_result.course.title} to {single_result.file}"
             )
         else:
             compile_result = compile_course(arguments.input, arguments.output or "courses", options)
+            _print_fallbacks(compile_result.course.diagnostics)
             print(
                 f"Compiled MCF {compile_result.course.mcf} {compile_result.course.title} "
                 f"to {compile_result.directory}"

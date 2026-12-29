@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass
+from importlib.resources import files
 from typing import Any
 
 from .model import Course, Lesson, McfPackage, Question
@@ -21,12 +22,25 @@ READER_QUESTION_TYPES = (
 )
 """What the static reader of this package lets a learner answer."""
 READER_FEATURES = ("archive", "completion", "question_banks", "rubrics")
+FIGURE_VIEWS = ("plot", "diagram", "space", "flow", "timeline", "circuit", "table")
 
 
 @dataclass(slots=True)
 class Features:
     question_types: list[str]
     features: list[str]
+
+
+def has_figure_runtime() -> bool:
+    """Whether scripts/update_figures.py has added the interactive runtime to the package."""
+    return files("mcf_compiler").joinpath("assets", "figures", "figures.js").is_file()
+
+
+def reader_features() -> list[str]:
+    if not has_figure_runtime():
+        return list(READER_FEATURES)
+    figures = (f"figure.{view}" for view in FIGURE_VIEWS)
+    return [*READER_FEATURES, "figure", *figures, "figure.model", "figure.data"]
 
 
 def figure_features(data: dict[str, Any]) -> set[str]:
@@ -38,7 +52,7 @@ def figure_features(data: dict[str, Any]) -> set[str]:
     return found
 
 
-def _blocks(lesson: Lesson, kind: str) -> Iterable[dict[str, Any]]:
+def lesson_blocks(lesson: Lesson, kind: str) -> Iterable[dict[str, Any]]:
     for activity in lesson.activities:
         for block in activity.blocks or []:
             if block["kind"] == kind:
@@ -58,9 +72,9 @@ def _features(questions: Iterable[Question], lessons: Iterable[Lesson]) -> Featu
         if question.feedback_cases is not None:
             found.add("feedback_cases")
     for lesson in lessons:
-        for data in _blocks(lesson, "figure"):
+        for data in lesson_blocks(lesson, "figure"):
             found |= figure_features(data)
-        if any(True for _ in _blocks(lesson, "steps")):
+        if any(True for _ in lesson_blocks(lesson, "steps")):
             found.add("steps")
     return Features(sorted(types), sorted(found))
 
@@ -103,12 +117,12 @@ def fallbacks(
     """The IDs of the blocks and questions for which a reader must show a fallback."""
     figures = {
         data["id"]
-        for data in _blocks(lesson, "figure")
+        for data in lesson_blocks(lesson, "figure")
         if not figure_features(data) <= set(features)
     }
     found = sorted(figures)
     if "steps" not in features:
-        found += [data["id"] for data in _blocks(lesson, "steps")]
+        found += [data["id"] for data in lesson_blocks(lesson, "steps")]
     found += [
         question.id
         for question in _questions(lesson)

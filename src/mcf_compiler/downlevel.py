@@ -217,7 +217,7 @@ def _parameter(value: Any) -> str:
     return str(value).lower() if isinstance(value, bool) else number(value)
 
 
-def _choices(question: Question) -> str | None:
+def option_lists(question: Question) -> str | None:
     lists = [question.options, question.premises, question.responses, question.items]
     return join(*(bullets(item.text.rstrip() for item in items) for items in lists if items))
 
@@ -234,7 +234,7 @@ def steps_markdown(data: Mapping[str, Any], figures: Mapping[str, Any]) -> str:
             check = make_question(step["check"])
             parts += [
                 f"*Check:* {check.prompt}",
-                _choices(check),
+                option_lists(check),
                 f"*Answer:* {answer_text(check, figures.get(check.figure or ''))}",
                 check.explanation,
             ]
@@ -242,7 +242,7 @@ def steps_markdown(data: Mapping[str, Any], figures: Mapping[str, Any]) -> str:
     return join(*parts)
 
 
-def _test_text(test: Mapping[str, Any]) -> str:
+def test_text(test: Mapping[str, Any]) -> str:
     def exact(value: str) -> str:
         return code_span(value.replace("\r\n", "\n").replace("\n", "\\n"))
 
@@ -282,7 +282,7 @@ def convert_question(
             f"*Language:* {plain(data['language'])}",
             code_block(data["starter"]) if data.get("starter") else None,
             "*Tests:*" if "tests" in data else None,
-            bullets(map(_test_text, data["tests"])) if "tests" in data else None,
+            bullets(map(test_text, data["tests"])) if "tests" in data else None,
         )
         converted = {**kept, "prompt": prompt, "type": "essay"}
         if "points" in data:

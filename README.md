@@ -1,6 +1,6 @@
 # mcf-compiler
 
-`mcf-compiler` is a typed Python validator and compiler for [Modular Curriculum Format (MCF) 1.0 and 1.1](https://github.com/apv022/mcf-spec). It performs exact declared-version dispatch, reads directory and `.mcf.zip` packages, and produces the same static, offline-first course library used by the reference `mcf-npm` compiler.
+`mcf-compiler` is a typed Python validator and compiler for [Modular Curriculum Format (MCF) 1.0, 1.1, and the 1.2 release candidate (`1.2-rc.1`)](https://github.com/apv022/mcf-spec). It performs exact declared-version dispatch, reads directory and `.mcf.zip` packages, and produces the same static, offline-first course library used by the reference `mcf-npm` compiler.
 
 MCF is the standardized source format. Generated HTML, navigation, grading presentation, browser storage, progress export/import, and the completion badge are reader implementation features and do not extend the MCF specification.
 
@@ -30,6 +30,7 @@ mcf inspect /path/to/package
 mcf capabilities --format yaml
 mcf compile /path/to/course --output ./courses
 mcf compile /path/to/course --single-file ./exports/course.html
+mcf downlevel /path/to/package --output ./package-1.1
 ```
 
 The module form is an equivalent fallback:
@@ -44,7 +45,7 @@ python -m mcf_compiler compile /path/to/course --single-file ./exports/course.ht
 The repository includes `examples/minimal` for MCF 1.0 and
 `examples/minimal-1.1` for MCF 1.1.
 
-`validate`, `inspect`, and `compile` accept `--expected-version 1.0|1.1`, repeatable `--package` dependency inputs, and `--allow-remote`. Diagnostics support text or JSON. Exit status 2 is a validation failure, 3 is a version mismatch, 4 is an unsupported required extension, and 5 is a security-policy rejection.
+`validate`, `inspect`, and `compile` accept `--expected-version 1.0|1.1|1.2-rc.1`, repeatable `--package` dependency inputs, and `--allow-remote`. Diagnostics support text or JSON. Exit status 2 is a validation failure, 3 is a version mismatch, 4 is an unsupported required extension, and 5 is a security-policy rejection.
 
 `--output` is the normal multi-file library mode. `--single-file` creates one standalone HTML document containing the reader UI, course data, lessons, styles, scripts, KaTeX resources, and local media. The destination parent is created when needed, and recompilation atomically replaces the destination. Validation runs before output is written, and all output must be outside the source package.
 
@@ -57,6 +58,30 @@ python -m pip install -e ".[dev]"
 ```
 
 Validation failures are accumulated and written to stderr; both validation and compilation return a nonzero status. Open the generated `courses/index.html` directly. No Node.js is required. Current Chromium-based browsers and Safari provide the best `file://` experience; Firefox may require `python -m http.server --directory courses`. Local assets and the UI work offline. Remote media still requires a connection, and YouTube embeds require HTTP, with a direct-file fallback link supplied by the reader.
+
+## MCF 1.2 release candidate
+
+Packages that declare `mcf: "1.2-rc.1"` may contain interactive figures, simulations, worked
+examples, and the question types `expression`, `matrix`, `manipulative`, `observation`, and `code`.
+They are validated completely, and responses can be evaluated from Python:
+
+```python
+from mcf_compiler import parse_package
+from mcf_compiler.evaluation import evaluate_response
+
+lesson = parse_package("./my-lesson").lesson
+question = lesson.activities[0].questions[0]
+result = evaluate_response(question, "2*x", lesson.figures)
+print(result.status, result.fraction)
+```
+
+The compiled reader is static for them: a figure shows its fallback image, table, and description,
+a worked example shows every step, and the new question types show their prompt and, on request,
+the answer. It says so for each block (`MCF_FEATURE_FALLBACK`, information only). Figures become
+interactive if you package the figure runtime: `python scripts/update_figures.py DIRECTORY`.
+
+`mcf downlevel` writes a 1.1 package for readers without 1.2 and prints what was lost. Give the
+banks that the package uses with `--package`. The output directory must be new or empty.
 
 ## Course source
 
