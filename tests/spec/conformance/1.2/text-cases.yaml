@@ -15,6 +15,7 @@ labels:
   - {id: other-backslash, source: 'C:\dir', runs: [[base, 'C:\dir']]}
   - {id: markup-is-text, source: "<b>$x$</b>", runs: [[base, "<b>$x$</b>"]]}
   - {id: adjacent-scripts, source: "x_a_b", runs: [[base, "x"], [sub, "a"], [sub, "b"]]}
+  - {id: characters-are-code-points, source: "x_\U0001d7d9y", runs: [[base, "x"], [sub, "\U0001d7d9"], [base, "y"]]}
 
 # Section 14.7, counting. `keywords` is the number of `find` that occur.
 counts:
@@ -65,3 +66,33 @@ scalars:
   - {text: "v: ~", json: null}
   - {text: "v:", json: null}
   - {text: "v: .inf", invalid: true}
+  - {text: "v: +.INF", invalid: true}
+  - {text: "v: .NaN", invalid: true}
+  - {text: "v: 1e999", invalid: true}
+  - {text: "v: '.inf'", json: ".inf"}
+  - {text: "v: !!str 010", json: "010"}
+  - {text: "v: !!timestamp 2026-01-05", invalid: true}
+  - {text: "v: !!binary QQ==", invalid: true}
+  - {text: "v: !point [1]", invalid: true}
+  # Collections nested 32 deep, the outer mapping included, must be accepted.
+  - {text: "v: [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]", json: [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}
+
+# Section 28.5, CSV files. `rows` are those of the declared `columns`, in their order.
+csv:
+  - {id: plain, text: "t,x\n0,1.5\n1,-2e1\n", columns: [t, x], rows: [[0, 1.5], [1, -20]]}
+  - {id: order-and-other-columns, text: "name,x,t\nany thing,+.5,3\n", columns: [t, x], rows: [[3, 0.5]]}
+  - {id: spaces-crlf-and-missing, text: "t , x\r\n 1,\t\r\n,2", columns: [t, x], rows: [[1, null], [null, 2]]}
+  - {id: empty-lines-at-the-end, text: "t\n1\n\n \n", columns: [t], rows: [[1]]}
+  - {id: missing-value-in-one-column, text: "t\n1\n\n2\n", columns: [t], rows: [[1], [null], [2]]}
+  - {id: unused-column-twice, text: "t,note,note\n1,a,b\n", columns: [t], rows: [[1]]}
+  - {id: header-only, text: "t\n", columns: [t], rows: []}
+  - {id: empty-file, text: "", columns: [t], invalid: true}
+  - {id: quote, text: "t,x\n\"1\",2\n", columns: [t, x], invalid: true}
+  - {id: quote-in-an-unused-column, text: "t,note\n1,\"a\"\n", columns: [t], invalid: true}
+  - {id: byte-order-mark, text: "\ufefft\n1\n", columns: [t], invalid: true}
+  - {id: lone-carriage-return, text: "t\r1\r", columns: [t], invalid: true}
+  - {id: column-missing, text: "t\n1\n", columns: [x], invalid: true}
+  - {id: column-twice, text: "t,t\n1,2\n", columns: [t], invalid: true}
+  - {id: ragged, text: "t,x\n1\n", columns: [t, x], invalid: true}
+  - {id: word, text: "t\nNaN\n", columns: [t], invalid: true}
+  - {id: not-finite, text: "t\n1e999\n", columns: [t], invalid: true}

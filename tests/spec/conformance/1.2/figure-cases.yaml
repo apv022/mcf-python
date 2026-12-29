@@ -500,3 +500,42 @@ cases:
       description: d
       datasets: [{id: d, columns: [u], rows: [[1]]}]
       views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: "u"}]}]
+  # One code for one fault (Section 37.1)
+  - id: faults-in-two-parts
+    expected: [MCF_FIGURE_FIELDS_INVALID, MCF_MODEL_INVALID]
+    figure: {id: f, description: D, model: {time: {end: 1, step: 0.3}, state: [{id: s, initial: 0, rate: 1}]}, views: []}
+  - id: name-t-beside-a-broken-model
+    expected: [MCF_FIGURE_FIELDS_INVALID, MCF_MODEL_INVALID]
+    figure: {id: f, description: D, parameters: [{id: t, label: T, value: 0, minimum: 0, maximum: 1}], model: {time: {end: 1, step: 0.5}, state: [{id: s}]}, views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]}
+  - id: model-is-a-number
+    expected: [MCF_MODEL_INVALID]
+    figure: {id: f, description: D, model: 3, views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]}
+  - id: datasets-empty
+    expected: [MCF_DATASET_INVALID]
+    figure: {id: f, description: D, datasets: [], views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]}
+  - id: view-type-empty
+    expected: [MCF_FIGURE_VIEW_UNSUPPORTED]
+    figure: {id: f, description: D, views: [{type: ""}]}
+  - id: view-type-is-a-number
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: D, views: [{type: 3}]}
+  - id: drag-names-nothing
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: f, description: D, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: point, x: "a", y: 0, drag: [x]}]}]}
+  - id: id-is-not-an-id
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    figure: {id: F 1, description: D, views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]}
+  # Names (Section 27.4)
+  - id: index-hides-a-dataset
+    expected: [MCF_EXPRESSION_INVALID]
+    figure: {id: f, description: D, datasets: [{id: d, columns: [c], rows: [[1]]}], views: [{type: table, columns: [{label: c, expression: "count(d)"}], repeat: {index: d, from: 1, to: 1}}]}
+  - id: index-hides-a-function
+    expected: [MCF_EXPRESSION_INVALID]
+    figure: {id: f, description: D, definitions: [{id: g, arguments: [x], expression: x}], views: [{type: table, columns: [{label: c, expression: "g(1)"}], repeat: {index: g, from: 1, to: 1}}]}
+  - id: index-does-not-hide-a-column
+    valid: true
+    figure: {id: f, description: D, datasets: [{id: d, columns: [c], rows: [[1]]}], views: [{type: table, columns: [{label: c, expression: "cell(d, c, c)"}], repeat: {index: c, from: 1, to: 1}}]}
+  # A program that counts from `from` to `to` in steps of one never ends here.
+  - id: repeat-with-huge-bounds
+    valid: true
+    figure: {id: f, description: D, views: [{type: diagram, extent: {x: [0, 1], y: [0, 1]}, marks: [{type: line, x: 0, repeat: {index: i, from: 1.0e+300, to: 1.0e+300}}]}]}

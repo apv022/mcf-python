@@ -207,6 +207,8 @@ class LessonBlocks:
             line = raw.body_line + fence.first
             value = self.decode(fence, line)
             if value is None:
+                if fence.info == "mcf-figure":
+                    self.figures.setdefault("", None)  # any unknown figure may be this one
                 continue
             block_id = value.get("id")
             if fence.info == "mcf-question-ref":

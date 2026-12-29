@@ -48,3 +48,9 @@ cases:
   - id: figure-value-out-of-range
     expected: [MCF_STEPS_INVALID]
     steps: {id: s, title: T, steps: [{id: a, content: A, figure: {id: line, set: {m: 9}}}]}
+  - id: check-id-with-a-space
+    expected: [MCF_ID_INVALID]
+    steps: {id: s, title: T, steps: [{id: a, content: A, check: {id: C 1, type: true_false, prompt: P, answer: true}}]}
+  - id: step-id-with-a-space
+    expected: [MCF_STEPS_INVALID]
+    steps: {id: s, title: T, steps: [{id: A 1, content: A}]}

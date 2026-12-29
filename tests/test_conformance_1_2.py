@@ -37,12 +37,6 @@ VERSION = "1.2-rc.1"
 DIRECTORY = SPEC_REPOSITORY / "conformance/1.2"
 NO_FILES = PackageFiles(None)
 
-DISPUTED = {
-    # Section 4 lists every plain scalar that is a number and says "strings in every other
-    # case"; `.inf` is not in the list. Reported to the specification.
-    "v: .inf": "the text of Section 4 makes `.inf` a string",
-}
-
 
 def read(name: str) -> Any:
     text = (DIRECTORY / name).read_text(encoding="utf-8")
@@ -214,16 +208,7 @@ def test_normalization(case: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize(
     "case",
-    [
-        pytest.param(
-            case,
-            id=case["text"],
-            marks=[pytest.mark.xfail(reason=DISPUTED[case["text"]], strict=True)]
-            if case["text"] in DISPUTED
-            else [],
-        )
-        for case in read("text-cases.yaml")["scalars"]
-    ],
+    [pytest.param(case, id=case["text"]) for case in read("text-cases.yaml")["scalars"]],
 )
 def test_scalar(case: dict[str, Any]) -> None:
     if case.get("invalid"):
@@ -337,18 +322,23 @@ def test_downlevel(entry: dict[str, Any], tmp_path: Path) -> None:
     if "expected" in entry:
         assert decoded(target) == decoded(SPEC_REPOSITORY / entry["expected"])
     if "report" in entry:
-        assert [vars(item) if hasattr(item, "__dict__") else item for item in report] == [
-            item for item in entry["report"]
-        ]
+        # What was lost is free text.
+        found = [{"file": i.file, "object": i.object, "type": i.type} for i in report]
+        assert found == entry["report"]
+        assert all(item.lost for item in report)
+    for path in target.rglob("*.yaml"):
+        text = path.read_text(encoding="utf-8")
+        assert load_yaml(text, version="1.1") == load_yaml(text, version="1.2-rc.1")
 
 
 def test_limits_file_matches_the_implementation() -> None:
-    from mcf_compiler import expression, lesson12
+    from mcf_compiler import expression, figure_check, lesson12
     from mcf_compiler import figure as figures
 
     limits = read("limits.yaml")
     assert limits["fence_bytes"] == lesson12.MAXIMUM_FENCE_BYTES
     assert limits["blocks_per_lesson"] == lesson12.MAXIMUM_BLOCKS
+    assert limits["axis_ticks"] == figure_check.MAXIMUM_TICKS
     assert limits["steps"] == lesson12.MAXIMUM_STEP_COUNT
     assert limits["csv_bytes"] == figures.MAXIMUM_CSV_BYTES
     assert limits["dataset_rows"] == figures.MAXIMUM_DATASET_ROWS
@@ -361,3 +351,17 @@ def test_limits_file_matches_the_implementation() -> None:
     assert limits["expression_parentheses"] == expression.MAXIMUM_PARENTHESES
     assert limits["expression_operations"] == expression.MAXIMUM_OPERATIONS
     assert limits["loop_terms"] == expression.MAXIMUM_TERMS
+
+
+@pytest.mark.parametrize(
+    "case", [pytest.param(c, id=c["id"]) for c in read("text-cases.yaml")["csv"]]
+)
+def test_csv(case: dict[str, Any]) -> None:
+    from mcf_compiler.figure import DatasetError, read_csv
+
+    if case.get("invalid"):
+        with pytest.raises(DatasetError):
+            read_csv(case["text"].encode(), case["columns"])
+        return
+    rows = read_csv(case["text"].encode(), case["columns"])
+    assert [[None if v != v else v for v in row] for row in rows] == case["rows"]

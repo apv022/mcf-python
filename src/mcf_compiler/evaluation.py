@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
+from fractions import Fraction
 from typing import Any
 
 from .expression import (
@@ -75,19 +76,25 @@ def has_completion_rules(question: Question) -> bool:
     return any(rule is not None for rule in (*rules, question.minimum_keywords))
 
 
+def decimal(value: float) -> Fraction:
+    """The shortest decimal that reads back as the same number: 0.1 is one tenth."""
+    return Fraction(repr(float(value)))
+
+
 def matches(value: float, expected: float, tolerance: Any) -> bool:
-    """Whether a number matches an expected one (Section 32.3)."""
+    """Whether a number matches an expected one, exactly in decimal (Section 32.3)."""
     if value == expected:
         return True
     if not isinstance(tolerance, dict):
         tolerance = {} if tolerance is None else {"absolute": tolerance}
-    distance = abs(value - expected)
-    if not math.isfinite(distance):
+    if not math.isfinite(value) or not math.isfinite(expected):
         return False
+    wanted = decimal(expected)
+    distance = abs(decimal(value) - wanted)
     absolute = tolerance.get("absolute")
     relative = tolerance.get("relative")
-    return (absolute is not None and distance <= absolute) or (
-        relative is not None and distance <= relative * abs(expected)
+    return (absolute is not None and distance <= decimal(absolute)) or (
+        relative is not None and distance <= decimal(relative) * abs(wanted)
     )
 
 

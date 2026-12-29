@@ -61,7 +61,7 @@ def read_csv(content: bytes, columns: Sequence[str]) -> list[list[float]]:
     if "\r" in text:
         raise DatasetError("Lines must end in LF or CRLF.")
     lines = text.split("\n")
-    while lines and not lines[-1]:
+    while lines and not lines[-1].strip(" \t"):
         lines.pop()
     if not lines:
         raise DatasetError("The file has no header.")

@@ -80,10 +80,10 @@ def figure_html(data: dict[str, Any], lesson: Lesson, rich: Rich, url: Url) -> s
     static = (
         (_part("mcf-figure-title", inline(rich(data["title"]))) if data.get("title") else "")
         + picture
-        + (_table(fallback["table"], rich) if "table" in fallback else "")
-        + (_part("mcf-figure-text", rich(fallback["text"])) if fallback.get("text") else "")
         + f'<p class="mcf-figure-description" id="{anchor}-description">'
         f"{escape(data['description'])}</p>\n"
+        + (_table(fallback["table"], rich) if "table" in fallback else "")
+        + (_part("mcf-figure-text", rich(fallback["text"])) if fallback.get("text") else "")
         + (_part("mcf-figure-caption", rich(data["caption"])) if data.get("caption") else "")
     )
     mount = f" {_runtime_data(data, lesson, rich, url)}" if has_figure_runtime() else ""
@@ -190,6 +190,21 @@ def steps_html(data: dict[str, Any], lesson: Lesson, rich: Rich) -> str:
 
 def supported(question: Question) -> bool:
     return question.type in READER_QUESTION_TYPES
+
+
+def pending_notice(questions: Iterable[Question]) -> str:
+    """Points that this page cannot award still count as available (Sections 15 and 17)."""
+    points = sum(
+        question.points
+        for question in questions
+        if not supported(question) and question.evaluation in {"automatic", "manual"}
+    )
+    if not points:
+        return ""
+    return (
+        '<p class="evaluation-fallback">The result shown here is provisional: it leaves out '
+        f"questions with {number(points)} more points, which this page cannot check.</p>"
+    )
 
 
 def rich_strings(lesson: Lesson) -> Iterable[str]:

@@ -85,6 +85,8 @@ def plain_scalar_mcf12(text: str) -> Any:
         return _integer(text)
     if FLOAT.fullmatch(text):
         return float(text)
+    if CORE_INFINITE.fullmatch(text):
+        return math.inf  # no MCF value: refused with every other number that is not finite
     return text
 
 

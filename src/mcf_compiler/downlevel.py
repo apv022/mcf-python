@@ -16,10 +16,12 @@ from posixpath import dirname, relpath
 from typing import Any, cast
 
 import yaml
+from markdown_it.token import Token
 
 from .evaluation import default_evaluation
 from .features import package_lessons
-from .lesson_grammar import BLOCKS, find_fences, read_lesson
+from .lesson12 import YAML_CODES
+from .lesson_grammar import BLOCKS, Fence, find_fences, read_lesson
 from .model import Course, McfPackage, Question, ValidationError
 from .package import ParseOptions, parse_package, validate_package
 from .question import make_question
@@ -115,18 +117,17 @@ def code_span(text: str) -> str:
     ticks = "`"
     while re.search(f"(?<!`){ticks}(?!`)", text):
         ticks += "`"
-    pad = " " if text.startswith("`") or text.endswith("`") else ""
+    pad = " " if text.startswith(("`", " ")) or text.endswith(("`", " ")) else ""
     return f"{ticks}{pad}{text}{pad}{ticks}"
 
 
 def code_block(text: str, info: str = "") -> str:
     ticks = "`" * max(3, _longest_run(text) + 1)
-    end = "" if text.endswith("\n") or not text else "\n"
-    return f"{ticks}{info}\n{text}{end}{ticks}"
+    return f"{ticks}{info}\n{text.rstrip(chr(10))}\n{ticks}"
 
 
 def bullets(items: Iterable[str]) -> str:
-    return "\n".join("- " + item.replace("\n", "\n  ") for item in items)
+    return "\n".join("- " + item.rstrip().replace("\n", "\n  ") for item in items)
 
 
 def join(*parts: str | None) -> str:
@@ -134,22 +135,53 @@ def join(*parts: str | None) -> str:
     return "\n\n".join(part.rstrip() for part in parts if part and part.strip())
 
 
-def safe_block(text: str) -> str:
-    """Text inserted into a lesson body, without lines that the lesson grammar would read."""
+def _fences(text: str) -> list[Token]:
+    return [token for token in BLOCKS.parse(text) if token.type == "fence" and token.map]
+
+
+def code_as_text(text: str) -> str:
+    """Code whose info string starts with `mcf-`, which a 1.1 reader could take for a question."""
     lines = text.split("\n")
-    tokens = [token for token in BLOCKS.parse(text) if token.type == "fence" and token.map]
+    for token in _fences(text):
+        opening = re.match(r"(.*?(?:`{3,}|~{3,}))", lines[cast(list[int], token.map)[0]])
+        if token.info.strip().startswith("mcf-") and opening:
+            lines[cast(list[int], token.map)[0]] = opening[1] + "text"
+    return "\n".join(lines)
+
+
+def inserted(text: str | None) -> str | None:
+    """Rich content written into a lesson body.
+
+    None of its lines is one of the lesson grammar there, and a fence that it leaves open is
+    closed, because it would swallow what follows.
+    """
+    if text is None or not text.strip():
+        return None
+    text = code_as_text(text.rstrip())
+    lines = text.split("\n")
     inside: set[int] = set()
-    for token in tokens:
+    closing = []
+    for token in _fences(text):
         first, last = cast(list[int], token.map)
         inside.update(range(first, last))
-        if token.info.strip().startswith("mcf-"):
-            opening = re.match(r"(.*?(?:`{3,}|~{3,}))", lines[first])
-            if opening:
-                lines[first] = opening[1] + "text"
+        end = re.compile(rf" {{0,3}}{re.escape(token.markup)}{token.markup[0]}*[ \t]*")
+        closed = last - first > 1 and end.fullmatch(lines[last - 1])
+        if token.level == 0 and last == len(lines) and not closed:
+            closing.append(token.markup)
     for index, line in enumerate(lines):
         if line in CONTAINER_MARKERS and index not in inside:
             lines[index] = "&#58;" + line[1:]
-    return "\n".join(lines)
+    return "\n".join(lines + closing)
+
+
+def labelled(label: str, text: str | None) -> str | None:
+    return inserted(f"*{label}:* {text}") if text and text.strip() else None
+
+
+def _lost_with(what: str, *parts: Mapping[str, Any]) -> str:
+    """What is lost, with the extensions that disappear with a block."""
+    names = dict.fromkeys(name for part in parts for name in part.get("extensions", {}))
+    return f"{what}; the extensions {', '.join(names)}" if names else what
 
 
 def table(data: Mapping[str, Any]) -> str:
@@ -180,8 +212,8 @@ def figure_markdown(data: Mapping[str, Any], file: str) -> str:
         f"**{data['title'].rstrip()}**" if data.get("title", "").strip() else None,
         description,
         table(fallback["table"]) if "table" in fallback else None,
-        fallback.get("text"),
-        data.get("caption"),
+        inserted(fallback.get("text")),
+        inserted(data.get("caption")),
     )
 
 
@@ -223,28 +255,27 @@ def option_lists(question: Question) -> str | None:
 
 
 def steps_markdown(data: Mapping[str, Any], figures: Mapping[str, Any]) -> str:
-    parts: list[str | None] = [f"**{data['title'].rstrip()}**", data.get("introduction")]
+    title = data["title"].rstrip()
+    parts = [f"**{title}**" if title else None, inserted(data.get("introduction"))]
     for index, step in enumerate(data["steps"], 1):
         title = step.get("title", "").rstrip()
         parts.append(f"**Step {index}: {title}**" if title else f"**Step {index}**")
-        parts.append(step["content"])
-        if step.get("hint", "").strip():
-            parts.append(f"*Hint:* {step['hint']}")
+        parts += [inserted(step["content"]), labelled("Hint", step.get("hint"))]
         if "check" in step:
             check = make_question(step["check"])
             parts += [
-                f"*Check:* {check.prompt}",
-                option_lists(check),
-                f"*Answer:* {answer_text(check, figures.get(check.figure or ''))}",
-                check.explanation,
+                labelled("Check", check.prompt),
+                inserted(option_lists(check)),
+                labelled("Answer", answer_text(check, figures.get(check.figure or ""))),
+                inserted(check.explanation),
             ]
-    parts.append(data.get("conclusion"))
+    parts.append(inserted(data.get("conclusion")))
     return join(*parts)
 
 
 def test_text(test: Mapping[str, Any]) -> str:
     def exact(value: str) -> str:
-        return code_span(value.replace("\r\n", "\n").replace("\n", "\\n"))
+        return code_span(value.replace("\r\n", "\n").replace("\n", "\\n")) if value else "(empty)"
 
     parts = [test["description"].rstrip()] if test.get("description", "").strip() else []
     if "input" in test:
@@ -271,16 +302,16 @@ def convert_question(
             column["label"].rstrip() + (f" ({plain(column['unit'])})" if "unit" in column else "")
             for column in data["columns"]
         ]
-        prompt = join(prompt, "*Record:*", bullets(labels))
+        prompt = join(inserted(prompt), "*Record:*", bullets(labels))
         converted = {**kept, "prompt": prompt, "type": "open_response", "points": 0}
         if explanation is not None:
             converted["explanation"] = explanation
         return converted, "structured response"
     if kind == "code":
         prompt = join(
-            prompt,
+            inserted(prompt),
             f"*Language:* {plain(data['language'])}",
-            code_block(data["starter"]) if data.get("starter") else None,
+            code_block(data["starter"]) if data.get("starter", "").strip() else None,
             "*Tests:*" if "tests" in data else None,
             bullets(map(test_text, data["tests"])) if "tests" in data else None,
         )
@@ -288,7 +319,7 @@ def convert_question(
         if "points" in data:
             converted["points"] = data["points"]
         converted["evaluation"] = data.get("evaluation", "manual")
-        if data.get("solution"):
+        if data.get("solution", "").strip():
             explanation = join("**Solution:**", code_block(data["solution"]), explanation)
         if explanation is not None:
             converted["explanation"] = explanation
@@ -335,6 +366,16 @@ def _relax(
     return {**kept, "requirement": requirement}
 
 
+def _authored(body: list[str], fences: Iterable[Fence]) -> Iterable[tuple[int, str]]:
+    """The Markdown between the MCF fences of a body, with the index of its first line."""
+    done = 0
+    for fence in fences:
+        if fence.info in YAML_CODES and fence.marker == "`":
+            yield done, "\n".join(body[done : fence.first])
+            done = fence.last
+    yield done, "\n".join(body[done:])
+
+
 Banks = Mapping[tuple[str, str], dict[str, Any]]
 
 
@@ -362,11 +403,13 @@ def convert_lesson(source: str, file: str, banks: Banks) -> tuple[str, list[Down
     for activity, fences in bodies:
         header, header_differs = _read_yaml(activity.header)
         graded_before = graded_after = False
+        for first, text in _authored(activity.body, fences):
+            start = activity.body_line - 1 + first
+            for index, line in enumerate(code_as_text(text).split("\n"), start):
+                if line != lines[index]:
+                    edits.append((index, index + 1, line))
         for fence in fences:
             first = activity.body_line - 1 + fence.first
-            if fence.marker == "~" and fence.info in {"mcf-question", "mcf-question-ref"}:
-                # An ordinary code block in 1.2, which a 1.1 reader takes for a question.
-                edits.append((first, first + 1, lines[first].replace(fence.info, "text")))
             if fence.marker != "`" or not fence.info.startswith("mcf-"):
                 continue
             last = activity.body_line - 1 + fence.last
@@ -374,14 +417,16 @@ def convert_lesson(source: str, file: str, banks: Banks) -> tuple[str, list[Down
                 value = load_yaml(fence.content, version=SOURCE_VERSION)
                 if fence.info == "mcf-figure":
                     text = figure_markdown(value, file)
-                    lost(value["id"], "figure", "interaction")
+                    lost(value["id"], "figure", _lost_with("interaction", value))
                 else:
                     text = steps_markdown(value, figures)
-                    lost(value["id"], "steps", "step-by-step display")
+                    checks = [step["check"] for step in value["steps"] if "check" in step]
+                    what = _lost_with("step-by-step display", value, *checks)
+                    lost(value["id"], "steps", what)
                 # A blank line keeps the new paragraphs apart from their neighbours.
                 before = "\n" if fence.first and activity.body[fence.first - 1].strip() else ""
                 follows = fence.last < len(activity.body) and activity.body[fence.last].strip()
-                edits.append((first, last, before + safe_block(text) + ("\n" if follows else "")))
+                edits.append((first, last, before + text + ("\n" if follows else "")))
             elif fence.info in {"mcf-question", "mcf-question-ref"}:
                 value, differs = _read_yaml(fence.content)
                 if fence.info == "mcf-question-ref":

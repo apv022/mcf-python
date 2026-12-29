@@ -234,6 +234,151 @@ cases:
       ```
     question_types: [numeric]
     features: [feedback_cases, figure, figure.circuit, figure.data, figure.diagram, figure.flow, figure.model, figure.space, figure.table, figure.timeline]
+  - id: fence-in-a-comment-is-text
+    question_types: []
+    features: []
+    body: |
+      <!-- not ready:
+      ```mcf-question
+      id: q
+      type: no_such_type
+      prompt: P
+      ```
+      -->
+  - id: fence-in-an-html-element-is-text
+    question_types: []
+    features: []
+    body: |
+      <div>
+      ```mcf-question
+      id: q
+      type: no_such_type
+      prompt: P
+      ```
+      </div>
+  - id: fence-in-an-indented-list-item-is-text
+    question_types: []
+    features: []
+    body: |
+      - An example:
+
+        ```mcf-question
+        id: q
+        type: no_such_type
+        prompt: P
+        ```
+  - id: fence-directly-after-a-paragraph
+    expected: [MCF_QUESTION_TYPE_UNSUPPORTED]
+    body: |
+      Text.
+      ```mcf-question
+      id: q
+      type: no_such_type
+      prompt: P
+      ```
+  - id: open-fence-ends-with-its-comment
+    question_types: []
+    features: []
+    body: |
+      <!--
+      ```
+      -->
+
+      Text.
+  - id: open-fence-ends-with-its-list-item
+    question_types: []
+    features: []
+    body: |
+      - One
+
+        ```
+        code
+
+      Text.
+  - id: reference-to-an-unreadable-figure
+    expected: [MCF_FIGURE_YAML_INVALID]
+    body: |
+      ```mcf-figure
+      id: [
+      ```
+      ```mcf-question
+      {id: q, type: true_false, prompt: P, answer: true, figure: f}
+      ```
+  - id: reference-to-a-figure-without-an-id
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    body: |
+      ```mcf-figure
+      description: D
+      views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]
+      ```
+      ```mcf-question
+      {id: q, type: true_false, prompt: P, answer: true, figure: f}
+      ```
+  # Section 37.1: what is still tested when the figure of a question has a fault
+  - id: question-about-a-figure-of-wrong-shape
+    expected: [MCF_FIGURE_FIELDS_INVALID]
+    body: |
+      ```mcf-figure
+      id: f
+      description: D
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 2, step: 1}]
+      views: []
+      ```
+      ```mcf-question
+      {id: q, type: manipulative, figure: f, prompt: P, checks: [{expression: "nope > 1"}], answer: {b: 2}}
+      ```
+  - id: question-about-a-figure-with-a-late-fault-names-are-tested
+    expected: [MCF_FIGURE_LIMIT_EXCEEDED, MCF_FIGURE_REFERENCE_UNRESOLVED]
+    body: |
+      ```mcf-figure
+      id: f
+      description: D
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 2, step: 1}]
+      observations: [{label: s, expression: "sum(i, 1, 10001, i)"}]
+      views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]
+      ```
+      ```mcf-question
+      {id: q, type: manipulative, figure: f, prompt: P, checks: [{expression: "a > 1"}], answer: {b: 2}}
+      ```
+  - id: question-about-a-figure-with-a-late-fault-values-are-tested
+    expected: [MCF_FIGURE_LIMIT_EXCEEDED, MCF_QUESTION_FIELDS_INVALID]
+    body: |
+      ```mcf-figure
+      id: f
+      description: D
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 2, step: 1}]
+      observations: [{label: s, expression: "sum(i, 1, 10001, i)"}]
+      views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]
+      ```
+      ```mcf-question
+      {id: q, type: manipulative, figure: f, prompt: P, checks: [{expression: "a > 1"}], answer: {a: 0.5}}
+      ```
+  - id: question-about-a-figure-with-a-late-fault-expressions-are-not
+    expected: [MCF_FIGURE_LIMIT_EXCEEDED]
+    body: |
+      ```mcf-figure
+      id: f
+      description: D
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 2, step: 1}]
+      observations: [{label: s, expression: "sum(i, 1, 10001, i)"}]
+      views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]
+      ```
+      ```mcf-question
+      {id: q, type: manipulative, figure: f, prompt: P, checks: [{expression: "nope > 1"}], answer: {a: 1}}
+      ```
+  - id: steps-with-a-figure-with-a-late-fault
+    expected: [MCF_FIGURE_LIMIT_EXCEEDED, MCF_STEPS_INVALID]
+    body: |
+      ```mcf-figure
+      id: f
+      description: D
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 2, step: 1}]
+      observations: [{label: s, expression: "sum(i, 1, 10001, i)"}]
+      views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]
+      ```
+      ```mcf-steps
+      {id: s, title: T, steps: [{id: one, content: A, figure: {id: f, set: {a: 5}}}]}
+      ```
 
 # MCF_FEATURE_FALLBACK (info): `reader` lists what a reader supports, `fallback` the IDs reported.
 fallbacks:
@@ -277,4 +422,16 @@ fallbacks:
       ```
       ```mcf-question
       {id: q, type: matrix, prompt: P, answer: [[1]]}
+      ```
+  - id: feedback-cases-and-linked-figure-need-no-report
+    reader: {question_types: [numeric], features: [steps]}
+    fallback: [f]
+    body: |
+      ```mcf-figure
+      id: f
+      description: D
+      views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]
+      ```
+      ```mcf-question
+      {id: q, type: numeric, prompt: P, answer: 1, figure: f, feedback_cases: [{answer: 2, feedback: F}]}
       ```

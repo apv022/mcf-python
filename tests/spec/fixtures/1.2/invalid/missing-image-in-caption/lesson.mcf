@@ -1,0 +1,18 @@
+---
+id: lesson
+title: "Lesson"
+---
+
+:::mcf-activity
+type: notes
+id: a
+:::
+
+```mcf-figure
+id: f
+description: D
+caption: '![Photograph](photo.jpg)'
+views: [{type: table, columns: [{label: c, expression: "not found before the image"}], repeat: {index: i, from: 1, to: 1}}]
+```
+
+:::mcf-end

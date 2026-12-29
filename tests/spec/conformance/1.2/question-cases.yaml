@@ -138,3 +138,39 @@ cases:
   - id: unknown-type
     expected: [MCF_QUESTION_TYPE_UNSUPPORTED]
     question: {id: q, type: hotspot, prompt: P}
+  - id: id-with-a-space
+    expected: [MCF_ID_INVALID]
+    question: {id: Q 1, type: true_false, prompt: P, answer: true}
+  - id: id-is-a-number
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: 1, type: true_false, prompt: P, answer: true}
+  - id: type-empty
+    expected: [MCF_QUESTION_TYPE_UNSUPPORTED]
+    question: {id: q, type: "", prompt: P}
+  - id: type-missing
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, prompt: P}
+  - id: matrix-computed-zero-with-relative-tolerance
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: matrix, prompt: P, answer: [["1 - 1"]], tolerance: {relative: 0.1}}
+  - id: matrix-zero-is-found-after-expressions
+    expected: [MCF_EXPRESSION_INVALID]
+    question: {id: q, type: matrix, prompt: P, answer: [[0, "a"]], tolerance: {relative: 0.1}}
+  - id: feedback-case-zero-with-relative-tolerance
+    valid: true
+    question: {id: q, type: numeric, prompt: P, answer: 5, tolerance: {relative: 0.1}, feedback_cases: [{answer: 0, feedback: F}, {answer: 0, tolerance: {relative: 0.2}, feedback: F}]}
+  - id: feedback-case-undefined
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: x, variables: [{id: x, minimum: 0, maximum: 1}], feedback_cases: [{answer: "1/0", feedback: F}]}
+  - id: feedback-case-undefined-entry
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: matrix, prompt: P, answer: [[1]], feedback_cases: [{answer: [["1/0"]], feedback: F}]}
+  - id: feedback-cases-20
+    valid: true
+    question: {id: q, type: numeric, prompt: P, answer: 0, feedback_cases: [{answer: 1, feedback: F}, {answer: 2, feedback: F}, {answer: 3, feedback: F}, {answer: 4, feedback: F}, {answer: 5, feedback: F}, {answer: 6, feedback: F}, {answer: 7, feedback: F}, {answer: 8, feedback: F}, {answer: 9, feedback: F}, {answer: 10, feedback: F}, {answer: 11, feedback: F}, {answer: 12, feedback: F}, {answer: 13, feedback: F}, {answer: 14, feedback: F}, {answer: 15, feedback: F}, {answer: 16, feedback: F}, {answer: 17, feedback: F}, {answer: 18, feedback: F}, {answer: 19, feedback: F}, {answer: 20, feedback: F}]}
+  - id: feedback-cases-21
+    expected: [MCF_FIGURE_LIMIT_EXCEEDED]
+    question: {id: q, type: numeric, prompt: P, answer: 0, feedback_cases: [{answer: 1, feedback: F}, {answer: 2, feedback: F}, {answer: 3, feedback: F}, {answer: 4, feedback: F}, {answer: 5, feedback: F}, {answer: 6, feedback: F}, {answer: 7, feedback: F}, {answer: 8, feedback: F}, {answer: 9, feedback: F}, {answer: 10, feedback: F}, {answer: 11, feedback: F}, {answer: 12, feedback: F}, {answer: 13, feedback: F}, {answer: 14, feedback: F}, {answer: 15, feedback: F}, {answer: 16, feedback: F}, {answer: 17, feedback: F}, {answer: 18, feedback: F}, {answer: 19, feedback: F}, {answer: 20, feedback: F}, {answer: 21, feedback: F}]}
+  - id: code-language-is-no-language-tag
+    valid: true
+    question: {id: q, type: code, prompt: P, language: "c#"}

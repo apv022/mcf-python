@@ -1,0 +1,18 @@
+---
+id: lesson
+title: "Lesson"
+---
+
+:::mcf-activity
+type: notes
+id: a
+:::
+
+```mcf-question
+id: q
+type: true_false
+prompt: '![Photograph](../photo.jpg)'
+answer: true
+```
+
+:::mcf-end

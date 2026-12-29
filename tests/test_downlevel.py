@@ -9,7 +9,7 @@ import pytest
 
 from mcf_compiler import ParseOptions, ValidationError, downlevel_package, validate_package
 from mcf_compiler.cli import main
-from mcf_compiler.downlevel import code_span, number, plain, safe_block, table, write_yaml
+from mcf_compiler.downlevel import code_span, inserted, number, plain, table, write_yaml
 from mcf_compiler.yaml_profile import load_yaml
 
 EXPRESSION = """```mcf-question
@@ -69,7 +69,10 @@ def test_inline_text() -> None:
 
 def test_inserted_text_cannot_be_read_as_structure() -> None:
     source = "a\n:::\n```mcf-question\n:::mcf-end\n```\n:::mcf-end"
-    assert safe_block(source) == "a\n&#58;::\n```text\n:::mcf-end\n```\n&#58;::mcf-end"
+    assert inserted(source) == "a\n&#58;::\n```text\n:::mcf-end\n```\n&#58;::mcf-end"
+    assert inserted("a\n\n~~~\n:::") == "a\n\n~~~\n:::\n~~~"
+    assert inserted("- a\n\n  ~~~mcf-other") == "- a\n\n  ~~~text"
+    assert inserted(" \n") is None
 
 
 @pytest.mark.parametrize(

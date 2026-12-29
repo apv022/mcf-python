@@ -27,10 +27,15 @@ packages:
   - {path: fixtures/1.2/invalid/bad-csv, expected: [MCF_DATASET_INVALID]}
   - {path: fixtures/1.2/invalid/expression, expected: [MCF_EXPRESSION_INVALID]}
   - {path: fixtures/1.2/invalid/bank-with-figure, expected: [MCF_FIGURE_REFERENCE_UNRESOLVED]}
+  - {path: fixtures/1.2/invalid/missing-image-in-caption, expected: [MCF_FILE_MISSING]}
+  - {path: fixtures/1.2/invalid/undeclared-asset-in-step, expected: [MCF_ASSET_REFERENCE_UNRESOLVED]}
+  - {path: fixtures/1.2/invalid/image-outside-package, expected: [MCF_PATH_TRAVERSAL]}
   - {path: fixtures/1.2/invalid/stable-version-string, expected: [MCF_VERSION_UNSUPPORTED]}
   - {path: fixtures/1.2/archives/path-traversal.mcf.zip, expected: [MCF_PATH_TRAVERSAL]}
 # The result must be a valid 1.1 package. With `expected`, it must equal that package after decoding YAML
-# (Markdown and rich strings are compared exactly); with `report`, the report must be this one.
+# (Markdown and rich strings are compared exactly); with `report`, the report must name these
+# objects in this order; what was lost is told in words and not compared. The YAML must also decode the same under the core
+# schema of YAML 1.2, which 1.1 readers use.
 downlevel:
   - input: courses/interactive-showcase
   - input: fixtures/1.2/valid/simulation-lesson
@@ -38,15 +43,18 @@ downlevel:
   - input: fixtures/1.2/downlevel/input
     expected: fixtures/1.2/downlevel/expected
     report:
-      - {file: "chapters/one/lessons/lesson.mcf", object: "line", type: "figure", lost: "interaction"}
-      - {file: "chapters/one/lessons/lesson.mcf", object: "bare", type: "figure", lost: "interaction"}
-      - {file: "chapters/one/lessons/lesson.mcf", object: "solve", type: "steps", lost: "step-by-step display"}
-      - {file: "chapters/one/lessons/lesson.mcf", object: "speed", type: "numeric", lost: "feedback_cases or figure link"}
-      - {file: "chapters/one/lessons/lesson.mcf", object: "slope", type: "manipulative", lost: "automatic evaluation"}
-      - {file: "chapters/one/lessons/lesson.mcf", object: "table", type: "observation", lost: "structured response"}
-      - {file: "chapters/one/lessons/lesson.mcf", object: "program", type: "code", lost: "structured response"}
-      - {file: "chapters/one/lessons/lesson.mcf", object: "derivative", type: "expression", lost: "automatic evaluation"}
-      - {file: "chapters/one/lessons/lesson.mcf", object: "inverse", type: "matrix", lost: "automatic evaluation"}
-      - {file: "chapters/one/lessons/lesson.mcf", object: "test", type: "assessment", lost: "passing_score"}
-      - {file: "chapters/one/lessons/lesson.mcf", object: "test", type: "completion", lost: "passed condition"}
-      - {file: "chapters/one/lessons/lesson.mcf", object: "slope", type: "completion", lost: "passed condition"}
+      - {file: "chapters/one/lessons/lesson.mcf", object: "line", type: "figure"}
+      - {file: "chapters/one/lessons/lesson.mcf", object: "bare", type: "figure"}
+      - {file: "chapters/one/lessons/lesson.mcf", object: "solve", type: "steps"}
+      - {file: "chapters/one/lessons/lesson.mcf", object: "speed", type: "numeric"}
+      - {file: "chapters/one/lessons/lesson.mcf", object: "slope", type: "manipulative"}
+      - {file: "chapters/one/lessons/lesson.mcf", object: "table", type: "observation"}
+      - {file: "chapters/one/lessons/lesson.mcf", object: "program", type: "code"}
+      - {file: "chapters/one/lessons/lesson.mcf", object: "derivative", type: "expression"}
+      - {file: "chapters/one/lessons/lesson.mcf", object: "inverse", type: "matrix"}
+      - {file: "chapters/one/lessons/lesson.mcf", object: "test", type: "assessment"}
+      - {file: "chapters/one/lessons/lesson.mcf", object: "test", type: "completion"}
+      - {file: "chapters/one/lessons/lesson.mcf", object: "slope", type: "completion"}
+      - {file: "chapters/one/lessons/odd.mcf", object: "open", type: "figure"}
+      - {file: "chapters/one/lessons/odd.mcf", object: "blank", type: "steps"}
+      - {file: "chapters/one/lessons/odd.mcf", object: "program", type: "code"}

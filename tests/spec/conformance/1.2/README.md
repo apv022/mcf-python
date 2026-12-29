@@ -11,13 +11,14 @@ YAML files follow the scalar rules of Section 4 (load them with a YAML 1.2 libra
 | `figure-cases.yaml`, `limit-cases.json` | Sections 28 to 30, 35 | a figure and the exact set of codes |
 | `question-cases.yaml`, `steps-cases.yaml` | Sections 14, 31 | a question or steps block and the exact set of codes |
 | `evaluation-cases.yaml` | Section 32 | a question, responses, and results, for all fourteen types |
-| `text-cases.yaml` | Sections 4, 14.5, 14.7, 28.8 | label text, word counts, normalization, YAML scalars |
+| `text-cases.yaml` | Sections 4, 14.5, 14.7, 28.5, 28.8 | label text, word counts, normalization, CSV files, YAML scalars |
 | `lesson-cases.yaml` | Sections 10, 33, Appendix A | a lesson, its codes, blocks, features, and fallbacks |
 | `capability-cases.yaml` | Section 20 | a capability document |
 | `suite.yaml` | packages, archives, Section 36 | a package and its codes; an input and its 1.1 output |
 
-`error-codes.yaml` is the catalog, `limits.yaml` the canonical limits. Tolerances are stated in each file. Not covered by a file,
-because of size: the limits on fence bytes, CSV bytes, dataset rows, and blocks per lesson.
+`error-codes.yaml` is the catalog, `limits.yaml` the canonical limits. Tolerances are stated in each file. The limits on fence bytes, blocks per lesson, and
+dataset rows are too large for a file; `scripts/check_spec_1_2.py` builds these lessons, and an implementation can do the same: the largest allowed
+size is valid, one more gives `MCF_FIGURE_LIMIT_EXCEEDED`. The limit on CSV bytes is not tested.
 
 The reference implementation is `scripts/mcf_expression.py` and `scripts/mcf12.py`; `scripts/suite12.py` runs the cases. When a case and the
 specification disagree, report it: the text decides until one of them is corrected.

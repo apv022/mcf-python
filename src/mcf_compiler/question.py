@@ -128,6 +128,7 @@ def _limit_faults(data: dict[str, Any]) -> Iterable[Fault]:
             yield Fault(LIMIT, f"The question has {len(value)} {what}; the limit is {maximum}.")
 
     kind = data["type"]
+    yield from over(data.get("feedback_cases"), 20, "feedback cases")
     if kind == "expression":
         yield from over(data.get("variables"), 8, "variables")
     elif kind == "manipulative":
@@ -174,9 +175,6 @@ def _field_faults(data: dict[str, Any]) -> Iterable[str]:
     elif kind == "numeric":
         if data["answer"] == 0 and _relative_alone(data.get("tolerance")):
             yield "A relative tolerance alone cannot be used with the answer 0."
-        for case in data.get("feedback_cases", []):
-            if case["answer"] == 0 and _relative_alone(case.get("tolerance")):
-                yield "A relative tolerance alone cannot be used with the answer 0."
     elif kind == "matching":
         chosen = list(data["answer"].values())
         if not data.get("reuse_responses", False) and len(set(chosen)) != len(chosen):
@@ -261,11 +259,18 @@ def _figure_faults(data: dict[str, Any], figures: Figures, in_bank: bool) -> Ite
     parameters = parameters_of(figures, name)
     if parameters is None:
         return
-    for key, value in data["answer"].items():
-        parameter = parameters.get(key)
-        if parameter is None:
+    for key in data["answer"]:
+        if key not in parameters:
             yield Fault(REFERENCE, f"The figure {name!r} has no parameter {key!r}.")
-        elif not accepts(parameter, value) or not settable(parameter, value):
+
+
+def _value_faults(data: dict[str, Any], figures: Figures) -> Iterable[Fault]:
+    """Values that a parameter cannot take, also when the figure has a later fault."""
+    parameters = parameters_of(figures, data.get("figure"))
+    if data["type"] != "manipulative" or parameters is None:
+        return
+    for key, value in data["answer"].items():
+        if not accepts(parameters[key], value) or not settable(parameters[key], value):
             yield Fault(FIELDS, f"The answer sets {key!r} to a value that cannot be set.")
 
 
@@ -311,8 +316,7 @@ def _evaluation_faults(question: Question, figure: Figure | None) -> Iterable[Fa
             if any(value != value for value in values):
                 yield Fault(FIELDS, "An entry of the answer is undefined.")
                 return
-            own = candidate is question or candidate.tolerance is not question.tolerance
-            if own and 0 in values and _relative_alone(candidate.tolerance):
+            if candidate is question and 0 in values and _relative_alone(question.tolerance):
                 yield Fault(FIELDS, "A relative tolerance alone cannot be used with the answer 0.")
                 return
     for case in question.feedback_cases or []:
@@ -390,6 +394,8 @@ def question_faults(
     if files is not None:
         for text in question_rich_fields(make_question(data)):
             faults.extend(Fault(e.code, str(e)) for e in files.rich_faults(text, file))
+    if candidate and not faults:
+        faults.extend(_value_faults(data, known))
     if faults or not candidate:
         return faults
     figure = sound_figure(known, data.get("figure"))

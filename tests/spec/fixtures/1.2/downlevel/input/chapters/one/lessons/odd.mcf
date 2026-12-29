@@ -1,0 +1,76 @@
+---
+id: odd
+title: "Edges of the conversion"
+---
+
+:::mcf-activity
+type: practice
+id: edges
+:::
+
+This is a code block, not a question:
+
+~~~mcf-question
+id: example
+~~~
+
+No blank line here.
+```mcf-figure
+id: open
+title: " "
+description: "A table_of one row."
+extensions: {org.example.tool: {required: false, data: 1}}
+views: [{type: table, columns: [{label: One, expression: 1}], repeat: {index: i, from: 1, to: 1}}]
+fallback:
+  text: |-
+    A fence that nobody closed:
+
+    ```text
+    :::mcf-end
+```
+Nor here.
+
+```mcf-steps
+id: blank
+title: "Blank parts"
+introduction: " "
+steps:
+  - id: one
+    title: " "
+    hint: " "
+    content: |-
+      ~~~mcf-steps
+      :::mcf-end
+      ~~~
+    check:
+      id: lines
+      type: multiple_choice
+      prompt: "Which?"
+      options:
+        - id: a
+          text: |-
+            First line,
+            second line
+        - {id: b, text: "Other"}
+      answer: b
+```
+
+```mcf-question
+id: program
+type: code
+prompt: "Echo."
+language: "c#"
+starter: " "
+tests:
+  - {input: " a ", expected: ""}
+```
+
+```mcf-question
+id: scalars
+type: short_answer
+prompt: 0x1F
+answers: [0o17, "1e3", yes]
+explanation: True
+```
+
+:::mcf-end

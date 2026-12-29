@@ -1,0 +1,70 @@
+---
+id: odd
+title: Edges of the conversion
+---
+
+:::mcf-activity
+type: practice
+id: edges
+:::
+
+This is a code block, not a question:
+
+~~~text
+id: example
+~~~
+
+No blank line here.
+
+A table\_of one row.
+
+A fence that nobody closed:
+
+```text
+:::mcf-end
+```
+
+Nor here.
+
+**Blank parts**
+
+**Step 1**
+
+~~~text
+:::mcf-end
+~~~
+
+*Check:* Which?
+
+- First line,
+  second line
+- Other
+
+*Answer:* Other
+
+```mcf-question
+id: program
+prompt: |-
+  Echo.
+
+  *Language:* c\#
+
+  *Tests:*
+
+  - input `  a  `; expected (empty)
+type: essay
+evaluation: manual
+```
+
+```mcf-question
+id: scalars
+type: short_answer
+prompt: '0x1F'
+answers:
+- '0o17'
+- '1e3'
+- 'yes'
+explanation: 'True'
+```
+
+:::mcf-end

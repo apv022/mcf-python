@@ -1,0 +1,17 @@
+---
+id: lesson
+title: "Lesson"
+---
+
+:::mcf-activity
+type: notes
+id: a
+:::
+
+```mcf-steps
+id: s
+title: T
+steps: [{id: a, content: '![Photograph](asset:photo)'}]
+```
+
+:::mcf-end

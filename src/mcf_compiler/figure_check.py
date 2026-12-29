@@ -179,6 +179,25 @@ def type_faults(data: dict[str, Any]) -> list[Fault]:
 # Stage 3: shape
 
 
+MAXIMUM_TICKS = 100
+
+
+def _tick_faults(view: dict[str, Any]) -> Iterable[Fault]:
+    """The length of a list of ticks, or how often their spacing fits on the axis."""
+    for name in ("x", "y"):
+        axis = view.get(name)
+        if not isinstance(axis, dict):
+            continue
+        ticks = axis.get("ticks")
+        count = float(len(_list(ticks)))
+        numbers = [ticks, axis.get("minimum"), axis.get("maximum")]
+        if all(isinstance(n, int | float) and not isinstance(n, bool) for n in numbers):
+            spacing, low, high = (float(n) for n in numbers if n is not None)
+            count = (high - low) / spacing if spacing > 0 else 0
+        if count > MAXIMUM_TICKS:
+            yield Fault(LIMIT, f"Axis {name} has more than {MAXIMUM_TICKS} ticks.")
+
+
 def _count_faults(data: dict[str, Any]) -> list[Fault]:
     faults = []
 
@@ -206,6 +225,8 @@ def _count_faults(data: dict[str, Any]) -> list[Fault]:
         kind = view.get("type")
         if not isinstance(kind, str):
             continue
+        if kind == "plot":
+            faults.extend(_tick_faults(view))
         if kind in MARK_VIEWS:
             limit(view, "marks", 100, "a view")
             for mark in _dicts(view.get("marks")):

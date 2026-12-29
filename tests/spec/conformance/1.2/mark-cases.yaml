@@ -164,3 +164,18 @@ cases:
       views: [{type: plot, x: {minimum: 0, maximum: 5}, y: {minimum: 0, maximum: 32}, marks: [{type: point, x: "t", y: "p"}]}]
     mark: 0
     expect: [{x: 3, y: 8}]
+  - id: cursor-between-two-points-rounds-away-from-zero
+    figure:
+      id: f
+      description: Doubling.
+      model: {time: {end: 5, step: 1, cursor: 2.5}, state: [{id: p, initial: 1, next: "2*p"}]}
+      views: [{type: plot, x: {minimum: 0, maximum: 5}, y: {minimum: 0, maximum: 32}, marks: [{type: point, x: "t", y: "p"}]}]
+    mark: 0
+    expect: [{x: 3, y: 8}]
+  - id: repeat-with-huge-bounds-draws-nothing
+    figure:
+      id: f
+      description: Nothing.
+      views: [{type: plot, x: {minimum: 0, maximum: 1}, y: {minimum: 0, maximum: 1}, marks: [{type: line, x: 0, repeat: {index: i, from: "2^53 + 2", to: "2^53 + 2"}}]}]
+    mark: 0
+    expect: []

@@ -308,3 +308,34 @@ cases:
       - {response: "def f():\n    return 1", result: [complete, null]}
       - {response: "def f():\n    pass", result: [incomplete, null]}
       - {response: "\n", result: [unanswered, 0]}
+  - id: tolerance-is-exact-in-decimal
+    question: {id: q, type: numeric, prompt: P, answer: 1, tolerance: {relative: 0.01}}
+    responses:
+      - {response: 1.01, result: [correct, 1]}
+      - {response: 0.99, result: [correct, 1]}
+      - {response: 1.0100000001, result: [incorrect, 0]}
+  - id: tolerance-is-exact-in-decimal-absolute
+    question: {id: q, type: numeric, prompt: P, answer: 16, tolerance: 0.001, feedback_cases: [{answer: 32, feedback: Twice.}]}
+    responses:
+      - {response: 16.001, result: [correct, 1]}
+      - {response: 32.001, result: [incorrect, 0], feedback: [Twice.]}
+      - {response: 32.0011, result: [incorrect, 0]}
+  - id: tolerance-is-exact-in-decimal-matrix
+    question: {id: q, type: matrix, prompt: P, answer: [[1, "2/4"]], tolerance: {absolute: 0.01}}
+    responses:
+      - {response: [[1.01, "0.51"]], result: [correct, 1]}
+      - {response: [[1.0100001, 0.5]], result: [incorrect, 0]}
+  - id: tolerance-is-exact-in-decimal-expression
+    question: {id: q, type: expression, prompt: P, answer: 1, tolerance: {relative: 0.01}}
+    responses:
+      - {response: "1.01", result: [correct, 1]}
+      - {response: "1.0100001", result: [incorrect, 0]}
+  - id: numbers-beyond-binary64-integers
+    question: {id: q, type: numeric, prompt: P, answer: 123456789012345678901234567890}
+    responses:
+      - {response: 1.2345678901234568e+29, result: [correct, 1]}
+  - id: unanswered-in-every-mode
+    question: {id: q, type: essay, prompt: P}
+    responses:
+      - {response: null, result: [unanswered, 0]}
+      - {response: " \n", result: [unanswered, 0]}

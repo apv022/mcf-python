@@ -11,6 +11,7 @@ dataset_rows: 10000
 csv_bytes: 4194304
 views: 8
 marks: 100
+axis_ticks: 100
 repeat_copies: 500
 view_copies: 2000
 points: 200
@@ -28,6 +29,7 @@ expression_parentheses: 64
 loop_terms: 10000
 expression_operations: 1000000
 steps: 50
+feedback_cases: 20
 expression_variables: 8
 matrix_rows: 20
 matrix_columns: 20

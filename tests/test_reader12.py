@@ -9,8 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from mcf_compiler import compile_course, compile_single_file, compiler
+from mcf_compiler import compile_course, compile_single_file, compiler, parse_course
 from mcf_compiler.package import capabilities
+from mcf_compiler.render import rich
 
 from .conftest import SPEC_REPOSITORY
 
@@ -39,10 +40,10 @@ def test_everything_is_shown_and_nothing_is_counted_as_wrong(
         "A line",
         'src="../assets/line (1).svg"',
         'alt="A line through the origin [0, 0].',
+        "mcf-figure-description",
         "<table>",
         "<td>1e+21</td>",
         "Static <strong>note</strong>",
-        "mcf-figure-description",
         "Drag the slope.",
     ]
     positions = [figure.index(text) for text in order]
@@ -61,6 +62,7 @@ def test_everything_is_shown_and_nothing_is_counted_as_wrong(
         [],
     ]
     assert "passing_score" not in activities[2]
+    assert "leaves out questions with 2 more points" in page
     reported = [i for i in result.course.diagnostics if i.code == "MCF_FEATURE_FALLBACK"]
     assert {item.severity for item in reported} == {"info"}
     assert [item.object_id for item in reported] == ["bare", "line", "solve", *questions]
@@ -109,3 +111,11 @@ def test_capabilities_do_not_claim_static_figures(monkeypatch: pytest.MonkeyPatc
     assert "figure" not in capabilities()["features"]
     set_runtime(monkeypatch, True)
     assert {"figure", "figure.space", "figure.model"} <= set(capabilities()["features"])
+
+
+def test_a_link_to_an_active_file_downloads_it(tmp_path: Path) -> None:
+    course = parse_course(FIXTURE)
+    lesson = course.chapters[0].lessons[0]
+    html = rich("[a](../x.svg) [b](../x.pdf) [c](https://example.org/x.svg)", lesson, course)
+    assert html.count(" download") == 1
+    assert 'x.svg" download>a</a>' in html

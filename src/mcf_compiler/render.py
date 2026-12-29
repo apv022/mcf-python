@@ -11,7 +11,7 @@ from markdown_it import MarkdownIt
 
 from .html_text import escape
 from .model import Course, Lesson, Question
-from .render12 import figure_html, steps_html, supported, unsupported_question_html
+from .render12 import figure_html, pending_notice, steps_html, supported, unsupported_question_html
 
 MARKDOWN = MarkdownIt("commonmark", {"html": True}).enable("table")
 MEDIA_RE = re.compile(r"@\[(audio|video)\]\((\S+)(?:\s+(?:\"([^\"]*)\"|'([^']*)'))?\)")
@@ -19,6 +19,11 @@ IMAGE_RE = re.compile(r"(!\[[^\]]*\]\()([^\s)]+)([^)]*\))")
 LINK_RE = re.compile(r"(?<!!)(\[[^\]]+\]\()([^\s)]+)([^)]*\))")
 DISPLAY_MATH_RE = re.compile(r"\$\$([\s\S]*?)\$\$")
 INLINE_MATH_RE = re.compile(r"(?<!\\)\$([^\n$]+)\$")
+
+# A packaged SVG or HTML file that is opened as a page could run scripts beside the course.
+ACTIVE_LINK_RE = re.compile(
+    r'<a href="\.\./[^"?#]*\.(?:svgz?|x?html?|xml)(?:[?#][^"]*)?"', re.IGNORECASE
+)
 
 ALLOWED_TAGS = set(bleach.sanitizer.ALLOWED_TAGS) | {
     "p",
@@ -228,7 +233,7 @@ def rich(source: str, lesson: Lesson, course: Course) -> str:
         return f"{match.group(1)}{url}{match.group(3)}"
 
     authored = LINK_RE.sub(link, authored)
-    return bleach.clean(
+    clean = bleach.clean(
         _math(authored),
         tags=ALLOWED_TAGS,
         attributes=ALLOWED_ATTRIBUTES,
@@ -236,6 +241,7 @@ def rich(source: str, lesson: Lesson, course: Course) -> str:
         strip=True,
         strip_comments=True,
     )
+    return ACTIVE_LINK_RE.sub(r"\g<0> download", clean)
 
 
 def package_url(target: str, course: Course) -> str:
@@ -491,6 +497,7 @@ def lesson_body(lesson: Lesson, course: Course) -> str:
             else ""
         )
         assessment_button = (
+            f"{pending_notice(activity.questions)}"
             '<button class="assessment-submit" type="button">Submit assessment</button>'
             '<p class="assessment-result" aria-live="polite"></p>'
             if activity.type == "assessment"
