@@ -1,6 +1,6 @@
 # Handoff
 
-State of the branch `mcf-1.2-candidate`, version 1.2.0rc1, written against mcf-spec `5ff3dd5`.
+State of the branch `mcf-1.2-candidate`, version 1.2.0rc1, written against mcf-spec `e7d70a7`.
 
 ## Works
 
@@ -10,7 +10,7 @@ State of the branch `mcf-1.2-candidate`, version 1.2.0rc1, written against mcf-s
 - Section 36: `mcf downlevel INPUT -o DIR [--package BANK] [--format json]`, or
   `downlevel_package()`. Unchanged source stays byte for byte; the result is validated before it is
   moved into place.
-- Static reader: figures as title, image, table, text, description, caption; steps in full and in
+- Static reader: figures as title, image, description, table, text, caption; steps in full and in
   order; new question types with prompt, note, and answer to open. `MCF_FEATURE_FALLBACK` is
   reported for each. `render12.py`.
 - Interactive figures: `assets/figures` holds figures.js (it defines `MCFFigures`) and figures.css
@@ -22,6 +22,9 @@ State of the branch `mcf-1.2-candidate`, version 1.2.0rc1, written against mcf-s
 
 - An activity that contains a question this reader cannot check has no pass or fail in the
   browser, and a completion condition on such a question stays unmet (status `pending`).
+- Every candidate case of `e7d70a7` passes (`tests/test_conformance_1_2.py`), and mcf-go and mcf-npm agree on
+  damaged packages except for what `docs/COMPARISON.md` of mcf-go lists.
+- Links to packaged SVG and HTML files download them: opened as pages they could run scripts.
 - `downlevel` treats a bank that was not given as `--package` as one that gives a score.
 - Rich text, plain text, and numbers are inserted as Section 36.1 says, literally.
 - YAML that 1.1 would decode differently (`0x1F`, `True`) is written anew with quotes.
@@ -29,9 +32,8 @@ State of the branch `mcf-1.2-candidate`, version 1.2.0rc1, written against mcf-s
 ## Open
 
 - Worked examples and the new question types stay static in the browser, also with the runtime.
-- Faults hidden by another one: with an invalid question ID, `jsonschema` does not reach unknown
-  fields, so they appear only after the ID is fixed.
+- The player leaves points of questions that it cannot check out of an assessment's result; the page
+  says so and gives the points. The player comes from mcf-npm 1.1.0.
 - The vendored player moves questions behind the other content of their activity, as in 1.1.
 - No writer for general packages, and no static drawing of figures without a fallback image.
-- One case of the corpus (`v: .inf`) contradicts Section 4 and is an expected failure.
 - Questions about the specification text are kept with the specification work, not here.

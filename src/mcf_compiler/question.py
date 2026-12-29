@@ -7,6 +7,7 @@ has only the first three.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from typing import Any
 
@@ -146,14 +147,25 @@ def _limit_faults(data: dict[str, Any]) -> Iterable[Fault]:
             yield from over(longest, 20, "columns")
 
 
+def _id_faults(data: dict[str, Any], version: str) -> Iterable[Fault]:
+    """From 1.2 on, only the ID of the question itself has a code of its own."""
+    name = data.get("id")
+    if version != "1.1" and isinstance(name, str) and not re.fullmatch(ID_PATTERN, name):
+        yield Fault("MCF_ID_INVALID", f"{name!r} is not a valid ID.")
+
+
 def _schema_faults(data: dict[str, Any], version: str) -> Iterable[Fault]:
     definition = question_types(version)[data["type"]]
+    wrong_id = list(_id_faults(data, version))
+    if wrong_id:  # the schema does not reach unknown fields beside a wrong ID
+        yield from wrong_id
+        data = {**data, "id": "q"}
     for error in schema_errors(data, version, "question.schema.json", definition):
         code = FIELDS
         pattern = error.validator_value if error.validator == "pattern" else None
         if pattern == EXTENSION_PATTERN:
             code = "MCF_EXTENSION_NAME_INVALID"
-        elif pattern == ID_PATTERN:
+        elif pattern == ID_PATTERN and version == "1.1":
             code = "MCF_ID_INVALID"
         yield Fault(code, error_message(deepest(error)))
 
@@ -378,13 +390,15 @@ def question_faults(
     """
     kind = data.get("type")
     if not isinstance(kind, str):
-        return [Fault(FIELDS, "A question needs a type.")]
+        return [Fault(FIELDS, "A question needs a type."), *_id_faults(data, version)]
     if kind not in question_types(version):
         return [Fault("MCF_QUESTION_TYPE_UNSUPPORTED", f"Unsupported question type {kind!r}.")]
     candidate = version != "1.1"
     faults = list(_limit_faults(data)) if candidate else []
     shape = list(_schema_faults(data, version))
-    faults.extend(shape or (Fault(FIELDS, message) for message in _field_faults(data)))
+    faults.extend(shape)
+    if all(fault.code == "MCF_ID_INVALID" for fault in shape) if candidate else not shape:
+        faults.extend(Fault(FIELDS, message) for message in _field_faults(data))
     if faults:
         return faults
     faults = [*_identity_faults(data), *_answer_faults(data)]

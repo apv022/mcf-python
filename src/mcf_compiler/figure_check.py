@@ -287,7 +287,7 @@ def _axis_faults(view: dict[str, Any], sound: Sound) -> Iterable[str]:
         low, high = axis.get("minimum"), axis.get("maximum")  # missing if no axis belongs here
         if low is not None and high is not None and not low < high:
             yield f"Axis {name}: minimum must be below maximum."
-    extent = view.get("extent")
+    extent = view.get("extent") if view["type"] == "diagram" else None  # unknown elsewhere
     for name in ("x", "y"):
         if isinstance(extent, dict) and name in extent and sound("extent", name):
             low, high = extent[name]
@@ -757,6 +757,17 @@ def declared_parameters(data: dict[str, Any]) -> dict[str, dict[str, Any]] | Non
     return {parameter["id"]: parameter for parameter in data.get("parameters", [])}
 
 
+def _unknown_observations(data: dict[str, Any]) -> Iterable[Fault]:
+    """Observations without a numeric value whichever of the repeated names is meant."""
+    names = {p["id"] for p in data.get("parameters", []) if p.get("type") != "boolean"}
+    names |= {item["id"] for item in data.get("definitions", []) if "arguments" not in item}
+    if "model" in data:
+        names |= {"t", *(state["id"] for state in data["model"]["state"])}
+    for item in data.get("observations", []):
+        if isinstance(item, str) and item not in names:
+            yield Fault(REFERENCE, f"The observation {item!r} is not a numeric value.")
+
+
 def build_figure(
     data: dict[str, Any], files: PackageFiles, file: str | None = None
 ) -> tuple[Figure | None, list[Fault]]:
@@ -780,6 +791,8 @@ def build_figure(
     if not any(fault.code == DUPLICATE for fault in faults):
         reader.definitions()
         faults.extend(reader.observation_faults())
+    else:
+        faults.extend(_unknown_observations(data))
     if faults:
         return None, faults
     figure = Figure(

@@ -9,6 +9,7 @@ from mcf_compiler import validate_package
 from mcf_compiler.lesson import parse_lesson_source
 from mcf_compiler.model import ValidationError, ValidationIssue
 from mcf_compiler.parser import parse_course, validate_course
+from mcf_compiler.question import FIELDS, question_faults
 
 from .conftest import SPEC_REPOSITORY
 
@@ -198,3 +199,19 @@ def test_faults_of_new_blocks(tmp_path: Path, fences: str, expected: set[str]) -
     )
     result = validate_package(tmp_path)
     assert {issue.code for issue in result.diagnostics} == expected, result.diagnostics
+
+
+@pytest.mark.parametrize(
+    ("question", "codes"),
+    [
+        # Only the ID of the question itself has a code of its own.
+        ({"id": "q", "options": [{"id": "A 1", "text": "a"}, {"id": "b", "text": "b"}]}, [FIELDS]),
+        # A wrong ID hides no other fault of shape.
+        ({"id": "Q 1", "nope": 1}, ["MCF_ID_INVALID", FIELDS]),
+    ],
+)
+def test_codes_of_a_1_2_question(question: dict[str, object], codes: list[str]) -> None:
+    options = [{"id": "a", "text": "a"}, {"id": "b", "text": "b"}]
+    base = {"type": "multiple_choice", "prompt": "P", "options": options, "answer": "b"}
+    faults = question_faults({**base, **question}, "1.2-rc.1")
+    assert sorted({fault.code for fault in faults}) == sorted(codes)

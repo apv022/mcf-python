@@ -8,6 +8,8 @@
 - Add `mcf downlevel` and `downlevel_package()`, which write MCF 1.1 and report every loss.
 - Show the new blocks in their static form in compiled courses; make figures
   interactive with the packaged figure runtime (`scripts/update_figures.py`).
+- Follow the corrected candidate (mcf-spec `e7d70a7`): numbers are compared exactly in decimal, limits
+  on ticks and feedback cases, and the edges of 1.1 output.
 - Follow the YAML profile, lesson grammar, and activity, question, and asset rules of the
   specification in 1.0 and 1.1 packages more closely.
 
