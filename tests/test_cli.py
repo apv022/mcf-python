@@ -27,7 +27,7 @@ def test_help_and_version() -> None:
     assert "compile" in help_result.stdout
     version = run_cli("--version")
     assert version.returncode == 0
-    assert version.stdout.strip() == "mcf 1.1.0"
+    assert version.stdout.strip() == "mcf 1.2.0rc1"
 
 
 def test_validate_success_and_failure_streams() -> None:

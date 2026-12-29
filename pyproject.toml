@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcf-compiler"
-version = "1.1.0"
+version = "1.2.0rc1"
 description = "Python validator and compiler for Modular Curriculum Format 1.0 and 1.1"
 readme = "README.md"
 requires-python = ">=3.11"

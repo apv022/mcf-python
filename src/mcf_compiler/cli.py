@@ -1,4 +1,4 @@
-"""Command-line interface for MCF 1.0 and 1.1."""
+"""Command-line interface."""
 
 from __future__ import annotations
 
@@ -13,8 +13,10 @@ import yaml
 
 from . import __version__
 from .compiler import compile_course, compile_single_file
+from .downlevel import downlevel_package
 from .model import ValidationError, ValidationIssue
 from .package import (
+    VERSIONS,
     ParseOptions,
     capabilities,
     parse_package,
@@ -24,7 +26,7 @@ from .package import (
 
 
 def _common(parser: argparse.ArgumentParser, *, diagnostics: bool = True) -> None:
-    parser.add_argument("--expected-version", choices=["1.0", "1.1"])
+    parser.add_argument("--expected-version", choices=list(VERSIONS))
     parser.add_argument(
         "--package",
         action="append",
@@ -43,7 +45,7 @@ def _common(parser: argparse.ArgumentParser, *, diagnostics: bool = True) -> Non
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="mcf", description="Validate, inspect, and compile MCF 1.0 and MCF 1.1 packages"
+        prog="mcf", description="Validate, inspect, convert, and compile MCF packages"
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -63,6 +65,14 @@ def build_parser() -> argparse.ArgumentParser:
     outputs.add_argument("-o", "--output", help="course library output (default: courses)")
     outputs.add_argument("--single-file", help="standalone HTML output")
     _common(compile_parser)
+
+    downlevel = commands.add_parser(
+        "downlevel",
+        help="write a 1.2-rc.1 package as MCF 1.1, without interaction, and report the losses",
+    )
+    downlevel.add_argument("input", help="package directory or .mcf.zip")
+    downlevel.add_argument("-o", "--output", required=True, help="new directory for the result")
+    _common(downlevel)
     return parser
 
 
@@ -219,6 +229,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "Required extensions: " + (", ".join(report["required_extensions"]) or "(none)")
                 )
                 print(f"Detected capabilities: {json.dumps(report['detected_capabilities'])}")
+        elif arguments.command == "downlevel":
+            changes = downlevel_package(arguments.input, arguments.output, options)
+            if arguments.format == "json":
+                print(json.dumps({"changes": [asdict(change) for change in changes]}, indent=2))
+            else:
+                for change in changes:
+                    print(f"{change.file}: {change.type} {change.object}: lost {change.lost}")
+                print(f"Wrote MCF 1.1 to {arguments.output} ({len(changes)} changes)")
+                print("The content differs, so choose a new package version before publishing.")
         elif arguments.single_file:
             single_result = compile_single_file(arguments.input, arguments.single_file, options)
             print(

@@ -361,5 +361,3 @@ def test_limits_file_matches_the_implementation() -> None:
     assert limits["expression_parentheses"] == expression.MAXIMUM_PARENTHESES
     assert limits["expression_operations"] == expression.MAXIMUM_OPERATIONS
     assert limits["loop_terms"] == expression.MAXIMUM_TERMS
-
-
