@@ -1,0 +1,112 @@
+---
+id: taylor-polynomials
+title: "Taylor polynomials of the sine"
+description: "Building a wave out of powers, and knowing how far to trust it."
+estimated_duration: PT25M
+---
+
+:::mcf-activity
+type: notes
+id: taylor-notes
+title: "A wave made of powers"
+:::
+
+A polynomial needs only addition and multiplication. The sine is defined by a circle. Yet near $x = 0$ the two can be made to agree as
+closely as you like:
+
+$$
+\sin x \approx x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots
+$$
+
+*Predict:* if you add one more term, does the polynomial get better near $0$, far from $0$, or everywhere at once?
+
+```mcf-figure
+id: taylor
+title: "Sine and its Taylor polynomial"
+description: >-
+  The sine curve and a polynomial with a chosen number of terms, for x from -10 to 10. With one term the polynomial is a straight
+  line that touches the sine at the origin. Each further term makes it follow the wave for a longer stretch before it
+  shoots away up or down. A movable point shows the difference at one place.
+parameters:
+  - {id: terms, label: "Number of terms", value: 2, minimum: 1, maximum: 12, step: 1}
+  - {id: a, label: "Look at $x =$", value: 2, minimum: -9, maximum: 9, step: 0.5}
+definitions:
+  - {id: p, arguments: [x], expression: "sum(k, 0, terms - 1, (-1)^k*x^(2*k + 1)/product(j, 1, 2*k + 1, j))"}
+  - {id: gap, expression: "p(a) - sin(a)", label: "Polynomial minus sine at that place"}
+views:
+  - type: plot
+    x: {label: x, minimum: -10, maximum: 10}
+    y: {label: y, minimum: -3, maximum: 3}
+    marks:
+      - {type: function, expression: "sin(x)", label: "sin x"}
+      - {type: function, expression: "p(x)", series: 2, line: dashed, label: polynomial}
+      - {type: segment, from: ["a", "sin(a)"], to: ["a", "p(a)"], series: 3, label: gap}
+      - {type: point, x: "a", y: "sin(a)", drag: [x], label: x}
+  - type: plot
+    title: "Size of the error"
+    x: {label: x, minimum: -10, maximum: 10}
+    y: {label: error, minimum: 0.000001, maximum: 100, scale: log}
+    marks:
+      - {type: function, expression: "abs(p(x) - sin(x))", series: 3}
+      - {type: line, y: 0.01, line: dotted, label: "0.01"}
+observations: [gap]
+fallback:
+  image: assets/images/taylor.svg
+  table:
+    columns: ["Terms", "Value at $x = 3$", "$\\sin 3$"]
+    rows: [[1, 3, 0.1411], [2, -1.5, 0.1411], [3, 0.525, 0.1411], [4, 0.0911, 0.1411], [5, 0.1453, 0.1411]]
+```
+
+Each term widens the stretch on which the two agree, and beyond it the polynomial is worse than useless: at $x = 9$ two terms give $-112.5$ for a number that can
+never leave the range from $-1$ to $1$. A Taylor polynomial is a *local* promise. The question to ask is never "is it good?" but "how good, up to where?"
+
+For the sine there is a simple answer. Once the terms get smaller in size, the error is at most as large as the first term left out:
+
+$$
+|\text{error}| \le \frac{|x|^{m}}{m!}, \qquad m = \text{the next odd power.}
+$$
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: taylor-practice
+title: "How many terms?"
+:::
+
+```mcf-question
+id: taylor-enough
+type: manipulative
+figure: taylor
+prompt: "Find the smallest number of terms that gives $\\sin 3$ with an error below $0.01$."
+checks:
+  - {expression: "abs(a - 3) < 0.01", feedback: "Move the point to $x = 3$ to read the error there."}
+  - {expression: "abs(p(3) - sin(3)) < 0.01", feedback: "The error at $x = 3$ is still above $0.01$."}
+  - {expression: "terms <= 5", feedback: "It works with fewer terms."}
+answer: {terms: 5, a: 3}
+hint: "Compute $3^m/m!$ for $m = 3, 5, 7, 9, 11$ and look for the first value below $0.01$."
+explanation: "$3^{11}/11! \\approx 0.0044$ is the first bound below $0.01$. So the powers up to $x^9$ are needed: five terms."
+```
+
+```mcf-question
+id: taylor-term
+type: expression
+prompt: 'Write the term with $k = 3$ of $\sum_k \frac{(-1)^k x^{2k+1}}{(2k+1)!}$ without a factorial sign.'
+answer: "-x^7/5040"
+variables: [{id: x, minimum: -3, maximum: 3}]
+feedback_cases:
+  - {answer: "x^7/5040", feedback: "Check the sign: $(-1)^3 = -1$."}
+  - {answer: "-x^7/21", feedback: "$7!$ is $7 \\cdot 6 \\cdot 5 \\cdots 1$, not $7 \\cdot 3$."}
+explanation: "$2 \\cdot 3 + 1 = 7$ and $7! = 5040$."
+```
+
+```mcf-question
+id: taylor-reflect
+type: open_response
+prompt: "A calculator gets $\\sin 100$ right. Explain in two or three sentences how it could use a short polynomial all the same."
+minimum_words: 20
+hint: "What do $\\sin x$ and $\\sin(x - 2\\pi)$ have in common?"
+explanation: "Subtract a multiple of $2\\pi$ first: $100 - 32\\pi \\approx -0.53$. There a few terms are enough."
+```
+
+:::mcf-end

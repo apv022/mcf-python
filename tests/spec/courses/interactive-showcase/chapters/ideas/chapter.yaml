@@ -1,0 +1,5 @@
+id: ideas
+title: "Arguments and algorithms"
+lessons:
+  - lessons/01-press-and-reformation.mcf
+  - lessons/02-eulers-method.mcf

@@ -1,0 +1,142 @@
+---
+id: projection-and-fitting
+title: "Projection, and fitting a line"
+description: "The closest point is reached at a right angle, in the plane and in data."
+estimated_duration: PT35M
+---
+
+:::mcf-activity
+type: notes
+id: projection-notes
+title: "The shortest way is perpendicular"
+:::
+
+A point $b$ lies beside a line through the origin in the direction $a$. Which point of the line is closest to $b$?
+
+*Predict:* move the multiple $s$ so that the dotted connection is as short as possible. Which angle does it form with the line then?
+
+```mcf-figure
+id: projection
+title: "Closest point on a line"
+description: >-
+  A line through the origin in the direction a, a point b beside it, and a point s times a that slides along the line. A dotted connection joins the
+  two points. It is shortest when it meets the line at a right angle; then the dot product of the connection with a is zero.
+parameters:
+  - {id: s, label: "Multiple $s$", value: 0.2, minimum: -0.5, maximum: 1.5, step: 0.05}
+  - {id: bx, label: "$b_1$", value: 2, minimum: -4, maximum: 4, step: 0.5}
+  - {id: by, label: "$b_2$", value: 3, minimum: -2, maximum: 4, step: 0.5}
+definitions:
+  - {id: ax, expression: 4}
+  - {id: ay, expression: 1}
+  - {id: distance, expression: "hypot(bx - s*ax, by - s*ay)", label: "Length of the connection"}
+  - {id: dot, expression: "(bx - s*ax)*ax + (by - s*ay)*ay", label: "Connection $\\cdot\\ a$"}
+views:
+  - type: diagram
+    extent: {x: [-4.5, 6.5], y: [-2.5, 4.5]}
+    marks:
+      - {type: line, through: [0, 0], slope: "ay/ax", emphasis: muted}
+      - {type: arrow, from: [0, 0], to: ["ax", "ay"], label: a}
+      - {type: arrow, from: [0, 0], to: ["bx", "by"], series: 2, label: b}
+      - {type: segment, from: ["s*ax", "s*ay"], to: ["bx", "by"], line: dotted, series: 3, label: connection}
+      - {type: angle, vertex: ["s*ax", "s*ay"], from: [6, 1.5], to: ["bx", "by"], when: "distance > 0.3"}
+      - {type: point, x: "s*ax", y: "s*ay", label: "s a", emphasis: strong}
+      - {type: point, x: "bx", y: "by", drag: [x, y], series: 2}
+observations: [distance, dot]
+fallback:
+  image: assets/images/projection.svg
+  text: "For $a = (4, 1)$ and $b = (2, 3)$ the connection is shortest at $s = \\frac{11}{17} \\approx 0.65$, where it is perpendicular to $a$."
+```
+
+If the connection were not perpendicular, you could shorten it by sliding a little toward the side where the angle is smaller than $90°$. So at the closest point
+
+$$
+(b - sa)\cdot a = 0 \quad\Longrightarrow\quad s = \frac{a \cdot b}{a \cdot a}.
+$$
+
+## The same idea with data
+
+Five measurements do not lie on a line. "Best" line shall mean: the sum of the squared vertical gaps is as small as possible. That is again a closest-point problem, only with
+five coordinates instead of two.
+
+```mcf-figure
+id: fit
+title: "Fitting a line by hand"
+description: >-
+  Five data points that lie nearly on a line, and a line whose slope and intercept can be changed. A square is drawn on each vertical gap between a point and the line. The readout gives the total area of the
+  squares, which has one smallest value.
+parameters:
+  - {id: m, label: "Slope $m$", value: 0.5, minimum: 0, maximum: 2, step: 0.05}
+  - {id: q, label: "Intercept $q$", value: 1, minimum: -2, maximum: 3, step: 0.1}
+datasets:
+  - {id: data, columns: [x, y], rows: [[1, 1.1], [2, 1.9], [3, 3.2], [4, 3.8], [5, 5.1]]}
+definitions:
+  - {id: gap, arguments: [i], expression: "cell(data, y, i) - (m*cell(data, x, i) + q)"}
+  - {id: squares, expression: "sum(i, 1, count(data), gap(i)^2)", label: "Sum of the squares"}
+  - {id: mean_gap, expression: "sum(i, 1, count(data), gap(i))/count(data)", label: "Mean gap"}
+views:
+  - type: plot
+    aspect: equal
+    x: {label: x, minimum: 0, maximum: 7}
+    y: {label: y, minimum: 0, maximum: 6}
+    marks:
+      - {type: rectangle, from: ["cell(data, x, i)", "cell(data, y, i)"], to: ["cell(data, x, i) + abs(gap(i))", "cell(data, y, i) - gap(i)"], repeat: {index: i, from: 1, to: "count(data)"}, fill: true, series: 3}
+      - {type: function, expression: "m*x + q", label: "m x + q"}
+      - {type: data, dataset: data, x: "x", y: "y", series: 2, label: measured}
+  - type: table
+    columns:
+      - {label: "$x$", expression: "cell(data, x, i)"}
+      - {label: "$y$", expression: "cell(data, y, i)"}
+      - {label: "gap", expression: "gap(i)"}
+    repeat: {index: i, from: 1, to: "count(data)"}
+observations: [squares, mean_gap]
+fallback:
+  image: assets/images/fit.svg
+  table: {columns: ["$x$", "$y$"], rows: [[1, 1.1], [2, 1.9], [3, 3.2], [4, 3.8], [5, 5.1]]}
+  text: "The best line is $y = 0.99x + 0.05$ with a sum of squares of $0.107$."
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: projection-practice
+title: "Practice"
+:::
+
+```mcf-question
+id: closest-by-hand
+type: manipulative
+figure: projection
+prompt: "Leave $b$ at $(2, 3)$ and find the closest point. Use the readout, not only your eyes."
+checks:
+  - {expression: "abs(bx - 2) < 0.01 and abs(by - 3) < 0.01", feedback: "Put $b$ back to $(2, 3)$."}
+  - {expression: "abs(dot) < 0.5", feedback: "The connection is not perpendicular to $a$: its dot product with $a$ is not near zero."}
+answer: {s: 0.65}
+explanation: "$s = \\frac{4\\cdot 2 + 1\\cdot 3}{4^2 + 1^2} = \\frac{11}{17} \\approx 0.647$."
+```
+
+```mcf-question
+id: project-vector
+type: matrix
+prompt: "Compute the projection of $b = \\begin{pmatrix}5\\\\5\\end{pmatrix}$ onto the line through $a = \\begin{pmatrix}3\\\\1\\end{pmatrix}$."
+answer: [[6], [2]]
+scoring: partial
+feedback_cases:
+  - {answer: [[60], [20]], feedback: "You multiplied by $a \\cdot b$ but did not divide by $a \\cdot a$."}
+  - {answer: [[-1], [3]], feedback: "That is the connection $b - sa$, not the projection."}
+explanation: "$s = \\frac{15 + 5}{9 + 1} = 2$, so the projection is $2a$. Check: $(-1, 3) \\cdot (3, 1) = 0$."
+```
+
+```mcf-question
+id: fit-by-hand
+type: manipulative
+figure: fit
+prompt: "Bring the sum of the squares below $0.15$."
+checks:
+  - {expression: "squares < 0.15", feedback: "Change one of the two values, watch the readout, then the other. Repeat."}
+answer: {m: 1, q: 0}
+hint: "Look at the mean gap. If it is not near zero, the intercept can be improved."
+explanation: "$m = 1$, $q = 0$ gives $0.11$. The exact optimum $m = 0.99$, $q = 0.05$ gives $0.107$: the best value is flat, so many lines are nearly as good."
+```
+
+:::mcf-end

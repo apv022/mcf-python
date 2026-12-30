@@ -1,0 +1,119 @@
+---
+id: first-order-decay
+title: "Reading a rate from data"
+description: "Is it first order? A straight line knows."
+estimated_duration: PT35M
+---
+
+:::mcf-activity
+type: notes
+id: decay-notes
+title: "Straighten the curve"
+:::
+
+A dye is bleached in water. Every two minutes someone measures how much is left. The curve falls quickly at first and slowly later, but many different laws produce a curve of that kind. How can you tell which one it is?
+
+If the reaction is **first order**, the rate is proportional to what is left: $\frac{dc}{dt} = -kc$. The solution is $c = c_0 e^{-kt}$, and taking the logarithm turns it into
+
+$$
+\ln c = \ln c_0 - k t,
+$$
+
+a straight line with the slope $-k$. A curve is hard to judge by eye. A straight line is easy.
+
+```mcf-figure
+id: decay
+title: "Measured concentration and first-order model"
+description: >-
+  Seven measured concentrations that fall from 0.80 to 0.19 within twelve minutes, with a model curve. A second graph shows the logarithm of the same values, which lie on a falling straight line. Changing the rate constant k bends the
+  curve and tilts the line; one value fits both.
+parameters:
+  - {id: k, label: "Rate constant $k$", unit: 1/min, value: 0.05, minimum: 0, maximum: 0.3, step: 0.01}
+datasets:
+  - {id: run, columns: [time, concentration], source: assets/data/decay.csv}
+definitions:
+  - {id: half, expression: "ln(2)/k", label: "Half-life", unit: min}
+  - {id: misfit, expression: "sqrt(sum(i, 1, count(run), (cell(run, concentration, i) - 0.8*exp(-k*cell(run, time, i)))^2)/count(run))", label: "Typical distance from the data", unit: mol/L}
+model:
+  time: {end: 16, step: 0.05, unit: min, cursor: 16}
+  state:
+    - {id: c, initial: 0.8, rate: "-k*c", label: "Concentration", unit: mol/L}
+views:
+  - type: plot
+    x: {label: time, unit: min, minimum: 0, maximum: 16}
+    y: {label: concentration, unit: mol/L, minimum: 0, maximum: 0.9}
+    marks:
+      - {type: data, dataset: run, x: "time", y: "concentration", series: 2, label: measured}
+      - {type: trajectory, x: "t", y: "c", label: model}
+      - {type: line, x: "half", line: dotted, series: 3, label: half-life}
+  - type: plot
+    title: "The same with a logarithm"
+    x: {label: time, unit: min, minimum: 0, maximum: 16}
+    y: {label: "ln c", minimum: -4, maximum: 0}
+    marks:
+      - {type: data, dataset: run, x: "time", y: "ln(concentration)", series: 2}
+      - {type: trajectory, x: "t", y: "ln(c)"}
+observations: [half, misfit]
+fallback:
+  image: assets/images/decay.svg
+  table:
+    columns: ["Time (min)", "$c$ (mol/L)", "$\\ln c$"]
+    rows: [[0, 0.80, -0.22], [2, 0.63, -0.46], [4, 0.49, -0.71], [6, 0.39, -0.94], [8, 0.31, -1.17], [10, 0.24, -1.43], [12, 0.19, -1.66]]
+```
+
+In the second graph the points lie on a line. That is the evidence for first order: a second-order reaction would bend upward there and give a straight line for $1/c$ instead.
+
+A first-order process has a **half-life** that never changes. From 0.80 to 0.40 takes as long as from 0.40 to 0.20, although the second step is only half as big.
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: decay-practice
+title: "Get the number"
+:::
+
+```mcf-question
+id: decay-fit
+type: manipulative
+figure: decay
+prompt: "Fit the model: bring the typical distance from the data below $0.006$ mol/L."
+checks:
+  - {expression: "misfit < 0.006", feedback: "Compare the *slopes* in the graph with the logarithm. Is the line of the model too flat or too steep?"}
+answer: {k: 0.12}
+explanation: "$k = 0.12$ per minute. The slope of a fitted line through the logarithms is $-0.120$."
+```
+
+```mcf-question
+id: decay-slope
+type: numeric
+prompt: "Compute $k$ from the first and the last row of the table, in 1/min, to two decimals."
+answer: 0.12
+unit: 1/min
+tolerance: {absolute: 0.005}
+feedback_cases:
+  - {answer: -0.12, tolerance: 0.005, feedback: "The slope is negative. The rate constant is $-$slope, a positive number."}
+  - {answer: 0.05, tolerance: 0.005, feedback: "You used the concentrations themselves. Take their logarithms first."}
+explanation: "$k = \\frac{\\ln 0.80 - \\ln 0.19}{12} = \\frac{-0.223 + 1.661}{12} = 0.12$."
+```
+
+```mcf-question
+id: decay-quarter
+type: expression
+prompt: "After which time is one eighth of the dye left? Give a formula with the half-life `h`."
+answer: "3*h"
+variables: [{id: h, minimum: 1, maximum: 20}]
+feedback_cases:
+  - {answer: "8*h", feedback: "Each half-life halves what is there. How many halvings lead to one eighth?"}
+explanation: "$\\frac18 = \\left(\\frac12\\right)^3$: three half-lives."
+```
+
+```mcf-question
+id: decay-two-points
+type: open_response
+prompt: "A classmate determines $k$ from two points only, as in the question above. What can go wrong, and what does the graph with the logarithm tell you that two points cannot?"
+minimum_words: 25
+explanation: "One bad measurement would spoil the result without being noticed. And two points always lie on a line, so they cannot show whether the reaction is first order at all."
+```
+
+:::mcf-end

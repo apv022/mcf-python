@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 319" role="img" aria-label="A line through the origin in the direction a, a point b beside it, and a point s times a that slides along the line. A dotted connection joins the two points. It is shortest when it meets the line at a right angle; then the dot product of the connection with a is zero." font-family="system-ui, sans-serif" fill="#222">
+<rect width="480" height="319" fill="#fff"/>
+<clipPath id="clip0"><rect x="8" y="10.0" width="464" height="295.3"/></clipPath>
+<g clip-path="url(#clip0)">
+<path d="M8.0 247.3L472.0 131.3" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M197.8 199.8L366.5 157.6" fill="none" stroke="#1f5fa8" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M366.5 157.6L358.8 163.7L356.8 155.9Z" fill="#1f5fa8"/>
+<path d="M197.8 199.8L282.2 73.3" fill="none" stroke="#b8420f" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M282.2 73.3L280.6 83.0L273.8 78.5Z" fill="#b8420f"/>
+<path d="M231.6 191.4L282.2 73.3" fill="none" stroke="#2f7d32" stroke-width="2.2" stroke-dasharray="2 5" stroke-linejoin="round"/>
+<path d="M258.6 184.6L258.2 183.4L257.8 182.2L257.4 181.0L256.9 179.8L256.3 178.6L255.7 177.5L255.0 176.4L254.3 175.4L253.6 174.3L252.8 173.3L251.9 172.4L251.0 171.5L250.1 170.6L249.1 169.8L248.1 169.0L247.0 168.2L245.9 167.5L244.8 166.9L243.7 166.3L242.5 165.8" fill="none" stroke="#1f5fa8" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="231.6" cy="191.4" r="4" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="282.2" cy="73.3" r="5.5" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+</g>
+<text x="374.5" y="149.6" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">a</tspan></text>
+<text x="290.2" y="65.3" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">b</tspan></text>
+<text x="264.9" y="124.3" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">connection</tspan></text>
+<text x="239.6" y="183.4" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">s a</tspan></text>
+</svg>

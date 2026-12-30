@@ -1,0 +1,130 @@
+---
+id: titration
+title: "The shape of a titration curve"
+description: "A weak acid, a strong base, and the point where one drop matters."
+estimated_duration: PT35M
+---
+
+:::mcf-activity
+type: notes
+id: titration-notes
+title: "Slow, slow, sudden"
+:::
+
+$25$ mL of a weak acid HA ($0.100$ mol/L) are in a flask. Sodium hydroxide solution ($0.100$ mol/L) is added from a burette. The base turns HA into A$^-$, one for one.
+
+*Predict:* for a long time the pH hardly moves, and then a single drop changes it by several units. At which volume? And does that volume depend on how weak the acid is?
+
+```mcf-figure
+id: titration
+title: "Titration of a weak acid with a strong base"
+description: >-
+  pH against the volume of base added. The curve starts low, rises gently through a flat stretch, jumps steeply at 25 millilitres, and levels off above pH 12. A weaker acid (larger pKa) lifts the flat stretch and makes the jump smaller, but the jump stays at
+  25 millilitres. Halfway to the jump the pH equals the pKa.
+parameters:
+  - {id: pKa, label: "p$K_a$ of the acid", value: 4.8, minimum: 2, maximum: 10, step: 0.2}
+definitions:
+  - {id: Ka, expression: "10^(-pKa)"}
+  - {id: Kw, expression: "10^(-14)"}
+  - {id: h, arguments: [pH], expression: "10^(-pH)"}
+  - {id: share, arguments: [pH], expression: "Ka/(Ka + h(pH))"}
+  - {id: volume, arguments: [pH], expression: "25*(0.1*share(pH) - h(pH) + Kw/h(pH))/(0.1 + h(pH) - Kw/h(pH))"}
+  - {id: equivalence, expression: "14 + log10(sqrt(0.05*Kw/Ka))", label: "pH at the equivalence point (approximation)"}
+views:
+  - type: plot
+    x: {label: base added, unit: mL, minimum: 0, maximum: 50}
+    y: {label: pH, minimum: 0, maximum: 14}
+    marks:
+      - {type: line, x: 25, line: dashed, emphasis: muted, label: equivalence}
+      - {type: rectangle, from: [0, 8.2], to: [50, 10], fill: true, emphasis: muted, series: 4, label: phenolphthalein, detail: "Phenolphthalein changes from colourless to pink between about pH 8.2 and pH 10. An indicator is useful if the steep part of the curve crosses its range."}
+      - {type: parametric, x: "volume(pH)", y: "pH", variable: pH, domain: [1.5, 12.55], label: pH}
+      - {type: point, x: 12.5, y: "pKa", series: 2, label: "half-way: pH = pK_a", detail: "Half of the acid has been converted, so $[\\mathrm{HA}] = [\\mathrm{A^-}]$ and the Henderson-Hasselbalch equation gives $\\mathrm{pH} = \\mathrm{p}K_a$."}
+      - {type: point, x: 25, y: "equivalence", series: 3, label: equivalence point}
+observations: [equivalence]
+fallback:
+  image: assets/images/titration.svg
+  table:
+    columns: ["Base (mL)", "pH for p$K_a$ = 4.76"]
+    rows: [[0, 2.88], [5, 4.16], [12.5, 4.76], [20, 5.36], [24, 6.14], [25, 8.73], [26, 11.29], [40, 12.36]]
+```
+
+The volume of the jump counts *molecules*, not strength: $25$ mL of acid and base of the same concentration contain equally many. The strength of the acid decides where the flat stretch lies. There, HA and A$^-$ are both present and absorb what is added. This is a **buffer**.
+
+Set the slider to p$K_a = 2$ and look at the half-way point: it no longer lies on the curve. An acid that strong gives off part of its H$^+$ before
+any base is added, so more than half of it has been converted. The rule pH = p$K_a$ is good from a p$K_a$ of about 3 on.
+
+```mcf-steps
+id: equivalence-ph
+title: "The pH at the equivalence point"
+introduction: "For acetic acid, p$K_a = 4.76$. All of it has been turned into acetate. Why is the pH not 7?"
+steps:
+  - id: concentration
+    title: "Concentration of acetate"
+    content: "The volume has doubled to $50$ mL, so $[\\mathrm{A^-}] = 0.0500$ mol/L."
+    hint: "The base brought water with it."
+  - id: base
+    title: "Acetate is a weak base"
+    content: "$\\mathrm{A^-} + \\mathrm{H_2O} \\rightleftharpoons \\mathrm{HA} + \\mathrm{OH^-}$ with $K_b = K_w/K_a = 10^{-14 + 4.76} = 5.75 \\cdot 10^{-10}$."
+  - id: hydroxide
+    title: "Hydroxide"
+    content: "$[\\mathrm{OH^-}] \\approx \\sqrt{K_b \\cdot 0.0500} = 5.4 \\cdot 10^{-6}$ mol/L."
+    check:
+      id: equivalence-value
+      type: numeric
+      prompt: "What is the pH? One decimal is enough."
+      answer: 8.73
+      tolerance: 0.06
+      feedback_cases:
+        - {answer: 5.27, tolerance: 0.06, feedback: "That is the pOH. The pH is $14 - \\mathrm{pOH}$."}
+      explanation: "$\\mathrm{pOH} = 5.27$, so $\\mathrm{pH} = 14 - 5.27 = 8.73$."
+conclusion: "The solution is slightly basic, because the product of the reaction is itself a weak base. An indicator that changes near pH 9 fits; one that changes near pH 5 would stop too early."
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: titration-practice
+title: "Use the curve"
+:::
+
+```mcf-question
+id: unknown-acid
+type: numeric
+prompt: "A weak acid needs $32.0$ mL of base up to the jump. After $16.0$ mL the pH was $3.9$. What is its p$K_a$?"
+answer: 3.9
+tolerance: 0.05
+hint: "Which place on the curve is $16.0$ mL?"
+explanation: "$16.0$ mL is half-way to the equivalence point, where pH = p$K_a$."
+```
+
+```mcf-question
+id: weakest-usable
+type: manipulative
+figure: titration
+prompt: "Find an acid for which phenolphthalein is no longer useful, because the equivalence point lies above pH 10."
+checks:
+  - {expression: "equivalence > 10", feedback: "The equivalence point is still inside or below the range of the indicator."}
+answer: {pKa: 8}
+explanation: "From a p$K_a$ of about $7.4$ on. The jump is then so small that no indicator would show it clearly."
+```
+
+```mcf-question
+id: titration-sum
+type: matching
+prompt: "Match each stretch of the curve with what is in the flask."
+premises:
+  - {id: start, text: "Before the first drop"}
+  - {id: flat, text: "Flat stretch"}
+  - {id: jump, text: "Equivalence point"}
+  - {id: end, text: "After 40 mL"}
+responses:
+  - {id: acid, text: "Almost only HA"}
+  - {id: buffer, text: "HA and A⁻ side by side"}
+  - {id: salt, text: "Almost only A⁻"}
+  - {id: excess, text: "A⁻ and left-over OH⁻"}
+answer: {start: acid, flat: buffer, jump: salt, end: excess}
+scoring: partial
+```
+
+:::mcf-end

@@ -1,0 +1,96 @@
+---
+id: field-of-two-charges
+title: "The field of two charges"
+description: "Adding arrows, and the place where they cancel."
+estimated_duration: PT25M
+---
+
+:::mcf-activity
+type: notes
+id: field-notes
+title: "Arrows add up"
+:::
+
+A charge $q$ pushes a small positive test charge away with a strength that falls with the square of the distance. With two charges, the pushes are added as arrows. In this lesson the constant $\frac{1}{4\pi\varepsilon_0}$ is set to 1, so that only the pattern matters.
+
+One charge sits at $x = 0$, the other at $x = 3$. *Predict:* the right charge is four times as strong as the left one. Is there a place where the test charge feels nothing? Nearer to which charge?
+
+```mcf-figure
+id: field
+title: "Field and lines of equal potential"
+description: >-
+  Two charges on a horizontal line, with small arrows showing the direction of the electric field all around them and curves joining places of equal potential. The arrows lead away from a positive charge and toward a negative one.
+  A movable probe shows the field at one place. Between two charges of the same sign there is one point where the field is zero, nearer to the weaker charge.
+parameters:
+  - {id: q1, label: "Left charge $q_1$", value: 1, minimum: -4, maximum: 4, step: 1}
+  - {id: q2, label: "Right charge $q_2$", value: 4, minimum: -4, maximum: 4, step: 1}
+  - {id: px, label: "Probe $x$", value: 1.5, minimum: -1.5, maximum: 4.5, step: 0.25}
+  - {id: py, label: "Probe $y$", value: 1, minimum: -2, maximum: 2, step: 0.25}
+definitions:
+  - {id: ex, arguments: [x, y], expression: "q1*x/hypot(x, y)^3 + q2*(x - 3)/hypot(x - 3, y)^3"}
+  - {id: ey, arguments: [x, y], expression: "q1*y/hypot(x, y)^3 + q2*y/hypot(x - 3, y)^3"}
+  - {id: potential, arguments: [x, y], expression: "q1/hypot(x, y) + q2/hypot(x - 3, y)"}
+  - {id: strength, expression: "hypot(ex(px, py), ey(px, py))", label: "Field strength at the probe"}
+views:
+  - type: diagram
+    extent: {x: [-1.75, 4.75], y: [-2.25, 2.25]}
+    marks:
+      - {type: contour, expression: "potential(x, y)", levels: [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6], emphasis: muted, line: dotted}
+      - {type: vector_field, x: "ex(x, y)", y: "ey(x, y)", columns: 17, rows: 11, length: uniform}
+      - {type: circle, center: [0, 0], radius: 0.18, fill: true, series: 2, label: "q_1", value: "q1"}
+      - {type: circle, center: [3, 0], radius: 0.18, fill: true, series: 3, label: "q_2", value: "q2"}
+      - {type: arrow, from: ["px", "py"], to: ["px + ex(px, py)/2", "py + ey(px, py)/2"], series: 4, emphasis: strong, label: field}
+      - {type: point, x: "px", y: "py", drag: [x, y], series: 4, label: probe}
+observations:
+  - strength
+  - {expression: "potential(px, py)", label: "Potential at the probe"}
+fallback:
+  image: assets/images/field.svg
+  text: "For $q_1 = 1$ and $q_2 = 4$ the field is zero at $x = 1$ on the line between the charges."
+```
+
+At a charge itself the formula divides by zero. The field has no value there, and the figure leaves the arrow out instead of inventing one. The model of a point charge ends where the size of the real object begins.
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: field-practice
+title: "Find the quiet place"
+:::
+
+```mcf-question
+id: quiet-place
+type: manipulative
+figure: field
+prompt: "Keep $q_1 = 1$ and $q_2 = 4$ and move the probe to the place where the field is zero."
+checks:
+  - {expression: "q1 == 1 and q2 == 4", feedback: "Set the charges back to 1 and 4."}
+  - {expression: "strength < 0.02", feedback: "There is still a field here. Follow the arrows: which charge is stronger at this place?"}
+answer: {px: 1, py: 0}
+hint: "On the line between the charges the two pushes point in opposite directions. Where are they equally strong?"
+explanation: "At the distance $d$ from the left charge: $\\frac{1}{d^2} = \\frac{4}{(3-d)^2}$, so $3 - d = 2d$ and $d = 1$."
+```
+
+```mcf-question
+id: field-formula
+type: expression
+prompt: "Charges $q$ and $9q$ are a distance `L` apart. How far from the smaller charge is the field zero? Give a formula in `L`."
+answer: "L/4"
+variables: [{id: L, minimum: 1, maximum: 10}]
+feedback_cases:
+  - {answer: "L/10", feedback: "You divided the distance in the ratio $1 : 9$. The field falls with the *square* of the distance."}
+  - {answer: "3*L/4", feedback: "That is the distance from the larger charge."}
+explanation: "$\\frac{1}{d^2} = \\frac{9}{(L-d)^2}$ gives $L - d = 3d$, so $d = L/4$."
+```
+
+```mcf-question
+id: opposite-signs
+type: true_false
+figure: field
+prompt: "For $q_1 = 1$ and $q_2 = -4$ there is a point *between* the charges where the field is zero."
+answer: false
+explanation: "Between the charges both forces point the same way: away from the positive and toward the negative charge. The zero point lies outside, at $x = -3$, on the side of the weaker charge."
+```
+
+:::mcf-end

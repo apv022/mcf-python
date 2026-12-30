@@ -1,0 +1,143 @@
+---
+id: charging-a-capacitor
+title: "Charging a capacitor"
+description: "Why the voltage rises fast first and slowly later."
+estimated_duration: PT35M
+---
+
+:::mcf-activity
+type: notes
+id: rc-notes
+title: "A bucket that fills itself more slowly"
+:::
+
+A battery fills a capacitor through a resistor. The more charge is already on the capacitor, the more it pushes back, and the smaller the current becomes. Current, charge, and voltage are tied together:
+
+$$
+I = \frac{E - U_C}{R}, \qquad \frac{dU_C}{dt} = \frac{I}{C}.
+$$
+
+*Predict:* you double the resistance. Does the capacitor end up at a lower voltage, or does it only take longer?
+
+```mcf-figure
+id: rc
+title: "Battery, resistor, capacitor"
+description: >-
+  A circuit with a battery, a switch, a resistor, and a capacitor in one loop, and a graph of the capacitor voltage against time. With the switch closed, the voltage rises quickly at first and then levels off at the battery voltage.
+  A larger resistor or capacitor makes the rise slower but does not change the final value. With the switch open nothing happens.
+parameters:
+  - {id: closed, label: "Switch closed", type: boolean, value: true}
+  - {id: R, label: "Resistance $R$", unit: "kΩ", value: 2, minimum: 1, maximum: 10, step: 0.5}
+  - {id: C, label: "Capacitance $C$", unit: "µF", value: 5, minimum: 1, maximum: 10, step: 1}
+definitions:
+  - {id: E, expression: 9, label: "Battery voltage", unit: V}
+  - {id: tau, expression: "R*C", label: "Time constant $\\tau = RC$", unit: ms}
+  - {id: I, expression: "if(closed, (E - u)/R, 0)", label: "Current", unit: mA}
+model:
+  time: {end: 60, step: 0.1, unit: ms, cursor: 60}
+  state:
+    - {id: u, initial: 0, rate: "I/C", label: "Capacitor voltage", unit: V}
+views:
+  - type: circuit
+    components:
+      - {type: battery, from: [0, 4], to: [0, 0], label: E, value: "E", unit: V}
+      - {type: switch, from: [0, 0], to: [3, 0], closed: "closed", label: S}
+      - {type: resistor, from: [3, 0], to: [6, 0], label: R, value: "R", unit: "kΩ", detail: "The resistor limits the current. Its voltage is what is left over: $E - U_C$."}
+      - {type: capacitor, from: [6, 0], to: [6, 4], label: "U_C", value: "u", unit: V, detail: "The capacitor collects charge. Its voltage is $U_C = Q/C$."}
+      - {type: wire, from: [6, 4], to: [0, 4]}
+      - {type: ground, at: [0, 4]}
+  - type: plot
+    x: {label: time, unit: ms, minimum: 0, maximum: 60}
+    y: {label: voltage, unit: V, minimum: 0, maximum: 10}
+    marks:
+      - {type: line, y: "E", line: dashed, emphasis: muted, label: battery}
+      - {type: line, x: "tau", line: dotted, series: 3, label: "\u03c4"}
+      - {type: trajectory, x: "t", y: "u", label: capacitor}
+      - {type: point, x: "t", y: "u"}
+observations: [tau, u, I]
+fallback:
+  image: assets/images/rc.svg
+  table:
+    columns: ["Time", "Share of the final voltage"]
+    rows: [["$1\\,\\tau$", "63%"], ["$2\\,\\tau$", "86%"], ["$3\\,\\tau$", "95%"], ["$5\\,\\tau$", "99.3%"]]
+```
+
+The final voltage is the battery voltage, whatever $R$ is: the current stops only when nothing is left to push it. Resistance and capacitance only stretch the time axis, and only through their product $\tau = RC$.
+With $R$ in kΩ and $C$ in µF, $\tau$ comes out in ms.
+
+```mcf-steps
+id: rc-solution
+title: "The curve as a formula"
+introduction: "Solve $\\frac{dU}{dt} = \\frac{E - U}{\\tau}$ with $U(0) = 0$."
+steps:
+  - id: rename
+    title: "Follow what is missing"
+    content: "Let $w = E - U$ be the voltage still missing. Then $\\frac{dw}{dt} = -\\frac{dU}{dt} = -\\frac{w}{\\tau}$."
+  - id: decay
+    title: "Recognize the decay"
+    content: "A quantity that shrinks in proportion to itself is an exponential: $w = E\\,e^{-t/\\tau}$."
+    hint: "Differentiate it as a check. And at $t = 0$ all of $E$ is missing."
+  - id: back
+    title: "Go back to $U$"
+    content: "$U = E - w$."
+    check:
+      id: rc-formula
+      type: expression
+      prompt: "Write $U$ as a formula in `E`, `t`, and `tau`."
+      answer: "E*(1 - exp(-t/tau))"
+      variables: [{id: E, minimum: 1, maximum: 12}, {id: t, minimum: 0, maximum: 30}, {id: tau, minimum: 2, maximum: 20}]
+      feedback_cases:
+        - {answer: "E*exp(-t/tau)", feedback: "That is the missing voltage $w$. It starts at $E$ and falls."}
+        - {answer: "E*(1 - exp(-t*tau))", feedback: "The exponent must have no unit: divide $t$ by $\\tau$."}
+      explanation: "$U = E\\,(1 - e^{-t/\\tau})$. At $t = \\tau$ this is $(1 - e^{-1})\\,E \\approx 0.63\\,E$."
+conclusion: "This is how to read $\\tau$ off a measured curve: find the time at which $63\\%$ of the final value is reached."
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: rc-practice
+title: "Design"
+:::
+
+```mcf-question
+id: rc-design
+type: manipulative
+figure: rc
+prompt: "Only $4$ µF is available. Choose the resistor so that the time constant is $30$ ms."
+checks:
+  - {expression: "abs(C - 4) < 0.01", feedback: "The capacitance is not $4$ µF."}
+  - {expression: "abs(tau - 30) < 0.1", feedback: "The time constant is not $30$ ms."}
+answer: {R: 7.5, C: 4}
+scoring: partial
+explanation: "$R = \\tau/C = 30\\ \\mathrm{ms} / 4\\ \\mu\\mathrm{F} = 7.5\\ \\mathrm{k}\\Omega$."
+```
+
+```mcf-question
+id: rc-first-current
+type: numeric
+prompt: "The capacitor is empty, $E = 9$ V, and $R = 3$ kΩ. What current flows in the first moment, in mA?"
+answer: 3
+unit: mA
+hint: "How large is the voltage of an empty capacitor?"
+feedback_cases:
+  - {answer: 0, feedback: "The current is zero at the *end*. At first nothing pushes back."}
+  - {answer: 27, feedback: "Divide the voltage by the resistance."}
+explanation: "$U_C = 0$, so $I = 9\\ \\mathrm{V} / 3\\ \\mathrm{k}\\Omega = 3$ mA."
+```
+
+```mcf-question
+id: rc-order
+type: ordering
+prompt: "Put the causes in order, beginning with the closing of the switch."
+items:
+  - {id: flow, text: "A large current flows."}
+  - {id: collect, text: "Charge collects on the capacitor."}
+  - {id: push, text: "The capacitor voltage grows and pushes back."}
+  - {id: less, text: "The current becomes smaller."}
+answer: [flow, collect, push, less]
+scoring: partial
+```
+
+:::mcf-end

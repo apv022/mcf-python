@@ -1,0 +1,149 @@
+---
+id: projectile-with-drag
+title: "A throw through real air"
+description: "What the parabola of the textbook leaves out."
+estimated_duration: PT40M
+---
+
+:::mcf-activity
+type: notes
+id: drag-notes
+title: "When air pushes back"
+:::
+
+Without air, a ball flies along a parabola and goes farthest when thrown at $45°$, if it lands at the height where it started. Air pushes against the motion with a force that grows with the square of the speed. The acceleration is
+
+$$
+a_x = -c\,v\,v_x, \qquad a_y = -g - c\,v\,v_y, \qquad v = \sqrt{v_x^2 + v_y^2},
+$$
+
+where $c$ depends on size, shape, and mass. There is no formula for this path, so the figure computes it in small time steps.
+
+*Predict:* with drag, is the best angle for a long throw still $45°$, or is it flatter or steeper?
+
+```mcf-figure
+id: throw
+title: "Path with and without drag"
+description: >-
+  The path of a ball thrown at 30 metres per second from the ground, drawn as time passes until it lands. A dashed parabola shows the same throw without air. With drag the ball lands much nearer, the path
+  is no longer symmetric, and it comes down more steeply than it went up. A second graph shows the speed against time.
+parameters:
+  - {id: angle, label: "Angle", unit: degrees, value: 45, minimum: 5, maximum: 85, step: 1}
+  - {id: c, label: "Drag $c$", unit: 1/m, value: 0.02, minimum: 0, maximum: 0.05, step: 0.005}
+definitions:
+  - {id: g, expression: 9.81}
+  - {id: v0, expression: 30, label: "Launch speed", unit: m/s}
+  - {id: th, expression: "angle*pi/180"}
+  - {id: v, expression: "hypot(vx, vy)", label: "Speed", unit: m/s}
+model:
+  time: {end: 8, step: 0.01, unit: s, label: Time, cursor: 8}
+  state:
+    - {id: x, initial: 0, rate: "vx", label: "Distance", unit: m}
+    - {id: y, initial: 0, rate: "vy", label: "Height", unit: m}
+    - {id: vx, initial: "v0*cos(th)", rate: "-c*v*vx"}
+    - {id: vy, initial: "v0*sin(th)", rate: "-g - c*v*vy"}
+  stop: "y < 0"
+views:
+  - type: plot
+    title: "Path"
+    aspect: equal
+    x: {label: distance, unit: m, minimum: 0, maximum: 95}
+    y: {label: height, unit: m, minimum: 0, maximum: 48}
+    marks:
+      - {type: function, variable: d, expression: "d*tan(th) - g*d^2/(2*(v0*cos(th))^2)", line: dashed, emphasis: muted, label: without air}
+      - {type: trajectory, x: "x", y: "y", label: with drag}
+      - {type: arrow, from: ["x", "y"], to: ["x + 0.4*vx", "y + 0.4*vy"], series: 2, label: velocity}
+      - {type: point, x: "x", y: "y", emphasis: strong}
+  - type: plot
+    title: "Speed"
+    x: {label: time, unit: s, minimum: 0, maximum: 6}
+    y: {label: speed, unit: m/s, minimum: 0, maximum: 32}
+    marks:
+      - {type: trajectory, x: "t", y: "v"}
+observations: [x, y, v]
+fallback:
+  image: assets/images/throw.svg
+  table:
+    columns: ["Angle", "Distance without air (m)", "Distance with $c = 0.02$ (m)"]
+    rows: [[20, 59, 34.6], [30, 79.5, 40.6], [38, 89, 42.3], [45, 91.9, 41.6], [60, 79.5, 34.5]]
+```
+
+Two things change. The distance shrinks to less than half, and the longest throw now needs only about $38°$. A steep throw spends more time in the air, and all that time drag slows it down.
+
+Look at the speed graph as well. The speed falls, passes a lowest value a little *after* the top of the path, and rises again. If the fall were long enough it would settle at the speed where drag balances weight:
+
+```mcf-steps
+id: terminal-speed
+title: "The speed at which a falling ball stops accelerating"
+introduction: "How fast does the ball fall in the end, for $c = 0.02\\ \\mathrm{m^{-1}}$?"
+steps:
+  - id: balance
+    title: "Set the acceleration to zero"
+    content: "Falling straight down, $v_x = 0$ and $v_y = -v$. The condition $a_y = 0$ becomes $-g + c v^2 = 0$."
+    hint: "The drag term points up while the ball falls."
+  - id: solve
+    title: "Solve for the speed"
+    content: "$$v_\\infty = \\sqrt{\\frac{g}{c}}$$"
+    check:
+      id: terminal-value
+      type: numeric
+      prompt: "Which value is this for $c = 0.02\\ \\mathrm{m^{-1}}$ and $g = 9.81\\ \\mathrm{m/s^2}$?"
+      answer: 22.15
+      unit: m/s
+      tolerance: {relative: 0.01}
+      feedback_cases:
+        - {answer: 490.5, feedback: "The square root is missing."}
+      explanation: "$\\sqrt{9.81/0.02} = \\sqrt{490.5} \\approx 22.1$ m/s."
+  - id: compare
+    title: "Compare"
+    content: "The ball lands at about $16$ m/s after a throw at $45°$, and at almost $18$ m/s after one at $85°$: it is still on the way to this value."
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: drag-practice
+title: "Aim"
+:::
+
+```mcf-question
+id: hit-the-target
+type: manipulative
+figure: throw
+prompt: "The target is $38$ m to $39$ m away. Hit it with $c = 0.02$ and a *flat* throw, below $40°$."
+checks:
+  - {expression: "abs(c - 0.02) < 0.001", feedback: "Leave the drag at $0.02$."}
+  - {expression: "x >= 38 and x <= 39", feedback: "The ball does not land between 38 m and 39 m."}
+  - {expression: "angle < 40", feedback: "This works with a steep throw too, but a flat one was asked for."}
+answer: {angle: 25, c: 0.02}
+explanation: "At $25°$ the ball lands at $38.3$ m. A steep throw at about $53°$ reaches the same place later."
+```
+
+```mcf-question
+id: drag-record
+type: observation
+figure: throw
+prompt: "Find the angle of the longest throw for $c = 0$ and for one other value. Record at least three throws for each."
+minimum_rows: 6
+columns:
+  - {id: c, label: "Drag", unit: 1/m, expression: "c"}
+  - {id: angle, label: "Angle", unit: degrees, expression: "angle"}
+  - {id: distance, label: "Distance", unit: m, expression: "x"}
+explanation: "Without drag the best angle is $45°$. It gets smaller as the drag grows: about $40°$ for $0.01$, $38°$ for $0.02$, and $36°$ for $0.05$. Near the best angle the distance hardly changes, so your values may differ by a degree or two."
+```
+
+```mcf-question
+id: drag-limits
+type: multiple_select
+prompt: "Which statements about this model are true?"
+options:
+  - {id: numeric, text: "The path is computed in small steps, not from a formula.", feedback: "Right. With steps of 0.01 s the error is far below what you can see."}
+  - {id: wind, text: "It includes wind.", feedback: "No. The drag uses the speed relative to the ground, so the air is assumed to be at rest."}
+  - {id: zero, text: "For $c = 0$ it reproduces the parabola.", feedback: "Right, and that is a good test of the computation."}
+  - {id: spin, text: "It can explain why a spinning ball curves sideways.", feedback: "No. The force has no part across the motion."}
+answer: [numeric, zero]
+scoring: partial
+```
+
+:::mcf-end

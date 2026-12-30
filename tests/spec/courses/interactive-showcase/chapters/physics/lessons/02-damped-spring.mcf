@@ -1,0 +1,126 @@
+---
+id: damped-spring
+title: "A mass on a spring"
+description: "Stiffness sets the rhythm, friction sets how long it lasts."
+estimated_duration: PT35M
+---
+
+:::mcf-activity
+type: notes
+id: spring-notes
+title: "Two forces"
+:::
+
+A mass $m$ hangs on to a spring. The spring pulls it back with the force $-kx$; friction brakes it with the force $-cv$. Newton's second law gives
+
+$$
+m\,\ddot x = -kx - c\,\dot x.
+$$
+
+*Predict two things:* you pull the mass out twice as far. Does a full swing take longer? You use a spring that is four times as stiff. How does the time for a full swing change?
+
+```mcf-figure
+id: spring
+title: "Spring, mass, and friction"
+description: >-
+  A block on a spring moves left and right. Beside it, a graph shows its position against time: a wave whose height shrinks with friction. A stiffer spring or a smaller mass makes the wave faster. Pulling the block out farther
+  makes the wave taller but not slower. With strong friction the block creeps back without swinging.
+parameters:
+  - {id: x0, label: "Pulled out by $x_0$", unit: m, value: 0.5, minimum: 0.1, maximum: 1, step: 0.1}
+  - {id: m, label: "Mass $m$", unit: kg, value: 1, minimum: 0.5, maximum: 4, step: 0.5}
+  - {id: k, label: "Stiffness $k$", unit: N/m, value: 4, minimum: 1, maximum: 16, step: 1}
+  - {id: c, label: "Friction $c$", unit: kg/s, value: 0.4, minimum: 0, maximum: 16, step: 0.4}
+definitions:
+  - {id: period, expression: "2*pi*sqrt(m/k)", label: "Time of a swing without friction", unit: s}
+  - {id: ratio, expression: "c/(2*sqrt(m*k))", label: "Damping ratio $\\zeta$"}
+  - {id: energy, expression: "k*x^2/2 + m*v^2/2", label: "Energy", unit: J}
+model:
+  time: {end: 12, step: 0.01, unit: s, cursor: 12}
+  state:
+    - {id: x, initial: "x0", rate: "v", label: "Position", unit: m}
+    - {id: v, initial: 0, rate: "-(k/m)*x - (c/m)*v", label: "Velocity", unit: m/s}
+views:
+  - type: diagram
+    title: "Seen from the side"
+    extent: {x: [-2.2, 1.8], y: [-0.5, 0.6]}
+    marks:
+      - {type: line, y: -0.25, emphasis: muted}
+      - {type: line, x: 0, line: dotted, emphasis: muted, label: rest}
+      - {type: parametric, variable: s, domain: [0, 1], x: "-2 + s*(1.8 + x)", y: "0.12*sin(18*pi*s)", label: spring}
+      - {type: rectangle, from: ["x - 0.2", -0.25], to: ["x + 0.2", 0.25], fill: true, series: 2, label: "m"}
+      - {type: arrow, from: ["x", 0.4], to: ["x - k*x/10", 0.4], series: 3, label: spring force}
+  - type: plot
+    title: "Position against time"
+    x: {label: time, unit: s, minimum: 0, maximum: 12}
+    y: {label: position, unit: m, minimum: -1, maximum: 1}
+    marks:
+      - {type: function, variable: s, expression: "x0*exp(-c*s/(2*m))", line: dotted, emphasis: muted, when: "ratio < 1"}
+      - {type: function, variable: s, expression: "-x0*exp(-c*s/(2*m))", line: dotted, emphasis: muted, when: "ratio < 1"}
+      - {type: trajectory, x: "t", y: "x"}
+      - {type: point, x: "t", y: "x"}
+  - type: plot
+    title: "Velocity against position"
+    x: {label: position, unit: m, minimum: -1, maximum: 1}
+    y: {label: velocity, unit: m/s, minimum: -3, maximum: 3}
+    marks:
+      - {type: trajectory, x: "x", y: "v", series: 2}
+      - {type: point, x: "x", y: "v", series: 2}
+observations: [period, ratio, energy]
+fallback:
+  image: assets/images/spring.svg
+  table:
+    columns: ["$k$ (N/m)", "$m$ (kg)", "Time of a swing (s)"]
+    rows: [[1, 1, 6.28], [4, 1, 3.14], [16, 1, 1.57], [4, 4, 6.28]]
+```
+
+The time of a swing does not depend on how far you pull. A farther pull means a longer way, but also a stronger force, and the two cancel exactly. Four times the stiffness halves the time, because the time goes with $\sqrt{m/k}$.
+
+Friction does not change the rhythm much at first; it eats the energy. When the damping ratio $\zeta = \frac{c}{2\sqrt{mk}}$ reaches 1, the swinging stops altogether.
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: spring-practice
+title: "Tune it"
+:::
+
+```mcf-question
+id: two-second-swing
+type: numeric
+prompt: "A mass of $2$ kg shall need $2$ s for a full swing without friction. Which stiffness is needed? Give N/m to two digits or better."
+answer: 19.74
+unit: N/m
+tolerance: {relative: 0.03}
+hint: "Square $T = 2\\pi\\sqrt{m/k}$ and solve for $k$."
+feedback_cases:
+  - {answer: 6.283, tolerance: {relative: 0.03}, feedback: "Square the *whole* right side: $4\\pi^2$, not $2\\pi$."}
+  - {answer: 39.48, tolerance: {relative: 0.03}, feedback: "Check the factor: $T^2 = 4$, not $2$."}
+explanation: "$k = \\frac{4\\pi^2 m}{T^2} = \\frac{39.5 \\cdot 2}{4} = 19.7$ N/m."
+```
+
+```mcf-question
+id: no-overshoot
+type: manipulative
+figure: spring
+prompt: "A door closer should return as fast as possible *without* swinging past the rest position. Set the friction so that the damping ratio is between $1$ and $1.1$."
+checks:
+  - {expression: "ratio >= 0.999", feedback: "The mass still swings past the rest position."}
+  - {expression: "ratio <= 1.1", feedback: "No overshoot, but it creeps. Less friction would be faster."}
+answer: {c: 4}
+explanation: "For $m = 1$ and $k = 4$ the ratio is 1 at $c = 2\\sqrt{4} = 4$."
+```
+
+```mcf-question
+id: spring-energy
+type: multiple_choice
+figure: spring
+prompt: "Without friction, the curve in the graph of velocity against position is closed. Why?"
+options:
+  - {id: energy, text: "The energy stays the same, and it fixes the speed at every position.", feedback: "Yes. $\\frac12 kx^2 + \\frac12 mv^2$ constant is the equation of an ellipse."}
+  - {id: start, text: "The mass is always started at rest.", feedback: "With friction it starts at rest as well, but the curve spirals inward."}
+  - {id: time, text: "Time is not drawn.", feedback: "True, but time is not drawn in the spiral either."}
+answer: energy
+```
+
+:::mcf-end

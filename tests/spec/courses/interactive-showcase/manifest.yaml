@@ -1,0 +1,46 @@
+mcf: "1.2-rc.1"
+kind: course
+id: org.mcf.interactive-showcase
+title: "Change One Thing: Interactive Models in Mathematics, Science, and History"
+language: en
+description: >-
+  Sixteen short lessons, each built around one figure that you can change. Predict first, change
+  one quantity, then explain what happened. The course also shows every part of the MCF 1.2 candidate.
+authors: ["MCF Project"]
+license: CC-BY-4.0
+version: "0.1.0"
+subjects: [mathematics, physics, chemistry, biology, history, computing]
+keywords: [simulation, interactive figures, worked examples, modelling]
+level: {label: "late secondary to first-year university"}
+estimated_duration: PT7H
+prerequisites:
+  - statement: "Algebra and the graph of a function. Single lessons say when they use calculus."
+learning_outcomes:
+  - id: predict
+    statement: "Predict how a model responds to a change in one parameter, and check the prediction."
+  - id: connect
+    statement: "Connect a formula, a graph, and a picture of the same situation."
+  - id: limits
+    statement: "Say what a model leaves out and where it stops being valid."
+rubrics:
+  - id: argument
+    title: "Causal argument"
+    criteria:
+      - id: claim
+        description: "States a causal claim that could be wrong."
+        levels:
+          - {id: clear, description: "A precise claim that says how much and for whom.", points: 3}
+          - {id: vague, description: "A claim, but it could not be tested.", points: 1}
+          - {id: none, description: "No claim.", points: 0}
+      - id: evidence
+        description: "Uses dated evidence and answers an objection."
+        levels:
+          - {id: both, description: "Dated evidence and a fair answer to the strongest objection.", points: 3}
+          - {id: one, description: "Evidence or an objection, not both.", points: 1}
+          - {id: none, description: "Neither.", points: 0}
+chapters:
+  - source: chapters/start
+  - source: chapters/mathematics
+  - source: chapters/physics
+  - source: chapters/chemistry
+  - source: chapters/ideas

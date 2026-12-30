@@ -1,0 +1,149 @@
+---
+id: secant-to-tangent
+title: "From secant to tangent"
+description: "The slope at one point, as the limit of slopes between two."
+estimated_duration: PT30M
+learning_outcomes:
+  - statement: "Explain a derivative as the limit of difference quotients."
+completion:
+  all:
+    - {activity: secant-notes, requirement: viewed}
+    - {activity: secant-check, requirement: passed}
+---
+
+:::mcf-activity
+type: notes
+id: secant-notes
+title: "A slope needs two points. Or does it?"
+:::
+
+A slope is rise divided by run, so it needs two points. How can a curve have a slope *at one point*? Take a
+second point $Q$ at the horizontal distance $h$ from $P$ and move it closer.
+
+*Predict:* the curve is $f(x) = x^2/2$ and $P$ is at $a = 1$. As $h$ shrinks from $1.5$ to $0.1$, which number does the
+slope of the line through $P$ and $Q$ approach? What happens at $h = 0$?
+
+```mcf-figure
+id: secant
+title: "Secant and tangent of $f(x) = x^2/2$"
+description: >-
+  A parabola with a fixed point P at x = a and a second point Q at x = a + h. A solid line runs through P and Q and a dashed
+  line touches the curve at P. As h gets closer to zero from either side, the solid line turns toward the dashed one. At h
+  equal to zero there is no solid line and its slope is undefined.
+parameters:
+  - {id: a, label: "Position of $P$: $a$", value: 1, minimum: -2, maximum: 2, step: 0.1}
+  - {id: h, label: "Distance to $Q$: $h$", value: 1.5, minimum: -2, maximum: 2, step: 0.1}
+definitions:
+  - {id: f, arguments: [x], expression: "x^2/2"}
+  - {id: secant, expression: "(f(a + h) - f(a))/h", label: "Slope of the secant"}
+  - {id: tangent, expression: "a", label: "Slope of the tangent"}
+views:
+  - type: plot
+    x: {label: x, minimum: -4, maximum: 5}
+    y: {label: y, minimum: -2, maximum: 6}
+    marks:
+      - {type: function, expression: "f(x)", label: "f(x)"}
+      - {type: line, through: ["a", "f(a)"], slope: "tangent", line: dashed, emphasis: muted, label: tangent}
+      - {type: line, through: ["a", "f(a)"], slope: "secant", series: 2, label: secant}
+      - {type: segment, from: ["a", "f(a)"], to: ["a + h", "f(a)"], series: 3, line: dotted, label: run, value: "h"}
+      - {type: segment, from: ["a + h", "f(a)"], to: ["a + h", "f(a + h)"], series: 3, line: dotted, label: rise, value: "f(a + h) - f(a)"}
+      - {type: point, x: "a", y: "f(a)", drag: [x], label: P, emphasis: strong}
+      - {type: point, x: "a + h", y: "f(a + h)", label: Q}
+observations: [secant, tangent]
+fallback:
+  image: assets/images/secant.svg
+  table:
+    columns: ["$h$", "Slope of the secant for $a = 1$"]
+    rows: [[1.5, 1.75], [1, 1.5], [0.5, 1.25], [0.1, 1.05], [-0.1, 0.95], [0, "undefined"]]
+```
+
+The slope closes in on $1$ from both sides, and at $h = 0$ it is *undefined*: rise and run are both zero, and $0/0$ is not a number.
+The derivative is therefore not "the slope at $h = 0$". It is the number that the slopes approach:
+
+$$
+f'(a) = \lim_{h \to 0} \frac{f(a+h) - f(a)}{h}.
+$$
+
+The algebra shows why the figure behaves this way.
+
+```mcf-steps
+id: secant-algebra
+title: "Why the slope approaches $a$"
+introduction: "Work out the difference quotient of $f(x) = x^2/2$ and simplify *before* letting $h$ go to zero."
+steps:
+  - id: substitute
+    title: "Substitute"
+    content: |-
+      $$\frac{f(a+h) - f(a)}{h} = \frac{\frac{(a+h)^2}{2} - \frac{a^2}{2}}{h}$$
+    hint: "Replace every $x$ in $f$ by $a + h$, brackets included."
+  - id: expand
+    title: "Expand and cancel"
+    content: |-
+      $(a+h)^2 = a^2 + 2ah + h^2$, so the terms $a^2/2$ cancel:
+
+      $$\frac{ah + \frac{h^2}{2}}{h}$$
+    check:
+      id: secant-simplify
+      type: expression
+      prompt: 'Divide by $h$. What is left? (Use `a` and `h`.)'
+      answer: "a + h/2"
+      variables: [{id: a, minimum: -2, maximum: 2}, {id: h, minimum: 0.1, maximum: 2}]
+      feedback_cases:
+        - {answer: "a + h", feedback: "Look at the second term again: $\\frac{h^2}{2}$ divided by $h$."}
+      explanation: "$a + \\frac{h}{2}$. For $a = 1$ and $h = 1.5$ this is $1.75$, as the figure shows."
+  - id: limit
+    title: "Let $h$ go to zero"
+    content: |-
+      The division by $h$ is gone, so nothing prevents $h$ from shrinking: $a + \frac h2 \to a$. Hence $f'(a) = a$.
+    figure: {id: secant, set: {a: 1, h: 0.1}}
+conclusion: "The error of the secant slope is exactly $h/2$. Halving $h$ halves the error."
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: assessment
+id: secant-check
+title: "Check"
+passing_score: 0.7
+:::
+
+```mcf-question
+id: secant-close
+type: manipulative
+figure: secant
+prompt: "Put $P$ at $a = -1$ and choose $h$ so that the slope of the secant differs from the slope of the tangent by less than $0.1$, but is still defined."
+checks:
+  - {expression: "abs(a + 1) < 0.01", feedback: "$P$ is not at $-1$."}
+  - {expression: "abs(secant - tangent) < 0.099", feedback: "The secant is too far from the tangent, or it is undefined. How large may $h$ be if the error is $h/2$?"}
+answer: {a: -1, h: 0.1}
+scoring: partial
+explanation: "The error is $h/2$, so any $h$ with $0 < |h| < 0.2$ works."
+```
+
+```mcf-question
+id: cubic-derivative
+type: expression
+prompt: 'Differentiate $g(x) = x^3 - 4x$.'
+answer: "3*x^2 - 4"
+variables: [{id: x, minimum: -3, maximum: 3}]
+feedback_cases:
+  - {answer: "3*x^2 - 4*x", feedback: "The derivative of $4x$ is its slope, the constant $4$."}
+  - {answer: "x^2 - 4", feedback: "The exponent comes down as a factor: $x^3$ gives $3x^2$."}
+  - {answer: "3*x^2", feedback: "The term $-4x$ has a slope as well."}
+explanation: "$x^3$ has the derivative $3x^2$ and $-4x$ has the constant slope $-4$."
+points: 2
+```
+
+```mcf-question
+id: why-not-zero
+type: multiple_choice
+prompt: "Why does the definition use a limit instead of simply putting $h = 0$?"
+options:
+  - {id: rounding, text: "Computers would round the result.", feedback: "The problem is there in exact arithmetic too."}
+  - {id: zero, text: "At $h = 0$ rise and run are both zero, and $0/0$ has no value.", feedback: "Yes. The limit looks at the slopes near $h = 0$ without using $h = 0$."}
+  - {id: big, text: "At $h = 0$ the slope would be infinite.", feedback: "The rise is zero as well. In the figure the slopes stay near $a$."}
+answer: zero
+```
+
+:::mcf-end

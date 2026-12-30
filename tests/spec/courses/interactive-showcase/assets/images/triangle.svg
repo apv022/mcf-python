@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 484" role="img" aria-label="A right triangle with legs a and b along the axes and a square drawn outward on each of its three sides. Changing a or b changes all three squares. The area of the square on the longest side always equals the sum of the other two areas." font-family="system-ui, sans-serif" fill="#222">
+<rect width="480" height="484" fill="#fff"/>
+<clipPath id="clip0"><rect x="8" y="10.0" width="464" height="460.0"/></clipPath>
+<g clip-path="url(#clip0)">
+<path d="M168.6 310.8L240.0 310.8L240.0 381.5L168.6 381.5Z" fill="#1f5fa8" fill-opacity="0.22" stroke="#1f5fa8" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M168.6 310.8L115.1 310.8L115.1 257.7L168.6 257.7Z" fill="#b8420f" fill-opacity="0.22" stroke="#b8420f" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M240.0 310.8L168.6 257.7L222.2 186.9L293.5 240.0Z" fill="#2f7d32" fill-opacity="0.22" stroke="#2f7d32" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M168.6 310.8L240.0 310.8L168.6 257.7Z" fill="none" stroke="#1f5fa8" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M196.5 310.8L196.4 308.6L196.1 306.5L195.7 304.3L195.1 302.2L194.3 300.2L193.4 298.2L192.4 296.3L191.1 294.5L189.8 292.8L188.3 291.3L186.7 289.8L185.0 288.4L183.2 287.2L181.3 286.2L179.3 285.3L177.2 284.5L175.1 283.9L173.0 283.5L170.8 283.3L168.6 283.2" fill="none" stroke="#1f5fa8" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="240.0" cy="310.8" r="5.5" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="168.6" cy="257.7" r="5.5" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+</g>
+<text x="212.3" y="338.2" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">a</tspan><tspan dy="-5" font-size="10">2</tspan><tspan dy="5"> = 4</tspan></text>
+<text x="149.8" y="276.2" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">b</tspan><tspan dy="-5" font-size="10">2</tspan><tspan dy="5"> = 2.25</tspan></text>
+<text x="239.1" y="240.8" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">c</tspan><tspan dy="-5" font-size="10">2</tspan><tspan dy="5"> = 6.25</tspan></text>
+<text x="248.0" y="302.8" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">A</tspan></text>
+<text x="176.6" y="249.7" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">B</tspan></text>
+</svg>

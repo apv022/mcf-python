@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 308" role="img" aria-label="The exact falling curve and the points computed by Euler&#x27;s method, joined by straight lines. With small steps they follow the curve. With steps above 0.5, the computed value jumps to the other side of zero and back; above a step of 1, the jumps grow with every step although the true curve goes to zero." font-family="system-ui, sans-serif" fill="#222">
+<rect width="480" height="308" fill="#fff"/>
+<clipPath id="clip0"><rect x="52" y="10.0" width="414" height="248.4"/></clipPath>
+<path d="M52.0 258.4L52.0 10.0" stroke="#ddd"/>
+<text x="52.0" y="274.4" text-anchor="middle" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">0</tspan></text>
+<path d="M134.8 258.4L134.8 10.0" stroke="#ddd"/>
+<text x="134.8" y="274.4" text-anchor="middle" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">1</tspan></text>
+<path d="M217.6 258.4L217.6 10.0" stroke="#ddd"/>
+<text x="217.6" y="274.4" text-anchor="middle" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">2</tspan></text>
+<path d="M300.4 258.4L300.4 10.0" stroke="#ddd"/>
+<text x="300.4" y="274.4" text-anchor="middle" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">3</tspan></text>
+<path d="M383.2 258.4L383.2 10.0" stroke="#ddd"/>
+<text x="383.2" y="274.4" text-anchor="middle" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">4</tspan></text>
+<path d="M466.0 258.4L466.0 10.0" stroke="#ddd"/>
+<text x="466.0" y="274.4" text-anchor="middle" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">5</tspan></text>
+<text x="259.0" y="291.4" text-anchor="middle" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">t</tspan></text>
+<path d="M52.0 258.4L466.0 258.4" stroke="#ddd"/>
+<text x="46.0" y="262.4" text-anchor="end" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">−1.5</tspan></text>
+<path d="M52.0 217.0L466.0 217.0" stroke="#ddd"/>
+<text x="46.0" y="221.0" text-anchor="end" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">−1</tspan></text>
+<path d="M52.0 175.6L466.0 175.6" stroke="#ddd"/>
+<text x="46.0" y="179.6" text-anchor="end" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">−0.5</tspan></text>
+<path d="M52.0 134.2L466.0 134.2" stroke="#ddd"/>
+<text x="46.0" y="138.2" text-anchor="end" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">0</tspan></text>
+<path d="M52.0 92.8L466.0 92.8" stroke="#ddd"/>
+<text x="46.0" y="96.8" text-anchor="end" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">0.5</tspan></text>
+<path d="M52.0 51.4L466.0 51.4" stroke="#ddd"/>
+<text x="46.0" y="55.4" text-anchor="end" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">1</tspan></text>
+<path d="M52.0 10.0L466.0 10.0" stroke="#ddd"/>
+<text x="46.0" y="14.0" text-anchor="end" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">1.5</tspan></text>
+<text x="13.0" y="134.2" text-anchor="middle" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3" transform="rotate(-90 13 134.2)"><tspan dy="0">y</tspan></text>
+<path d="M52 10.0V258.4H466" fill="none" stroke="#222" stroke-width="1.5"/>
+<g clip-path="url(#clip0)">
+<path d="M52.0 51.4L53.0 53.4L54.1 55.4L55.1 57.4L56.1 59.3L57.2 61.1L58.2 62.9L59.2 64.7L60.3 66.4L61.3 68.1L62.4 69.7L63.4 71.3L64.4 72.9L65.5 74.4L66.5 75.9L67.5 77.3L68.6 78.7L69.6 80.1L70.6 81.4L71.7 82.7L72.7 84.0L73.7 85.2L74.8 86.4L75.8 87.6L76.8 88.8L77.9 89.9L78.9 91.0L79.9 92.0L81.0 93.1L82.0 94.1L83.0 95.1L84.1 96.1L85.1 97.0L86.2 97.9L87.2 98.8L88.2 99.7L89.3 100.5L90.3 101.4L91.3 102.2L92.4 103.0L93.4 103.7L94.4 104.5L95.5 105.2L96.5 105.9L97.5 106.6L98.6 107.3L99.6 108.0L100.6 108.6L101.7 109.3L102.7 109.9L103.8 110.5L104.8 111.1L105.8 111.6L106.9 112.2L107.9 112.7L108.9 113.3L110.0 113.8L111.0 114.3L112.0 114.8L113.1 115.3L114.1 115.7L115.1 116.2L116.2 116.6L117.2 117.1L118.2 117.5L119.3 117.9L120.3 118.3L121.3 118.7L122.4 119.1L123.4 119.4L124.4 119.8L125.5 120.2L126.5 120.5L127.6 120.9L128.6 121.2L129.6 121.5L130.7 121.8L131.7 122.1L132.7 122.4L133.8 122.7L134.8 123.0L135.8 123.3L136.9 123.5L137.9 123.8L138.9 124.1L140.0 124.3L141.0 124.6L142.0 124.8L143.1 125.0L144.1 125.3L145.2 125.5L146.2 125.7L147.2 125.9L148.3 126.1L149.3 126.3L150.3 126.5L151.4 126.7L152.4 126.9L153.4 127.1L154.5 127.2L155.5 127.4L156.5 127.6L157.6 127.7L158.6 127.9L159.6 128.1L160.7 128.2L161.7 128.4L162.7 128.5L163.8 128.6L164.8 128.8L165.9 128.9L166.9 129.0L167.9 129.2L169.0 129.3L170.0 129.4L171.0 129.5L172.1 129.6L173.1 129.8L174.1 129.9L175.2 130.0L176.2 130.1L177.2 130.2L178.3 130.3L179.3 130.4L180.3 130.5L181.4 130.6L182.4 130.7L183.4 130.7L184.5 130.8L185.5 130.9L186.6 131.0L187.6 131.1L188.6 131.1L189.7 131.2L190.7 131.3L191.7 131.4L192.8 131.4L193.8 131.5L194.8 131.6L195.9 131.6L196.9 131.7L197.9 131.8L199.0 131.8L200.0 131.9L201.0 131.9L202.1 132.0L203.1 132.0L204.1 132.1L205.2 132.2L206.2 132.2L207.2 132.3L208.3 132.3L209.3 132.3L210.4 132.4L211.4 132.4L212.4 132.5L213.5 132.5L214.5 132.6L215.5 132.6L216.6 132.6L217.6 132.7L218.6 132.7L219.7 132.8L220.7 132.8L221.7 132.8L222.8 132.9L223.8 132.9L224.8 132.9L225.9 133.0L226.9 133.0L227.9 133.0L229.0 133.0L230.0 133.1L231.1 133.1L232.1 133.1L233.1 133.2L234.2 133.2L235.2 133.2L236.2 133.2L237.3 133.3L238.3 133.3L239.3 133.3L240.4 133.3L241.4 133.3L242.4 133.4L243.5 133.4L244.5 133.4L245.5 133.4L246.6 133.4L247.6 133.5L248.6 133.5L249.7 133.5L250.7 133.5L251.8 133.5L252.8 133.6L253.8 133.6L254.9 133.6L255.9 133.6L256.9 133.6L258.0 133.6L259.0 133.6L260.0 133.7L261.1 133.7L262.1 133.7L263.1 133.7L264.2 133.7L265.2 133.7L266.2 133.7L267.3 133.7L268.3 133.8L269.4 133.8L270.4 133.8L271.4 133.8L272.5 133.8L273.5 133.8L274.5 133.8L275.6 133.8L276.6 133.8L277.6 133.8L278.7 133.9L279.7 133.9L280.7 133.9L281.8 133.9L282.8 133.9L283.8 133.9L284.9 133.9L285.9 133.9L286.9 133.9L288.0 133.9L289.0 133.9L290.0 133.9L291.1 133.9L292.1 133.9L293.2 134.0L294.2 134.0L295.2 134.0L296.3 134.0L297.3 134.0L298.3 134.0L299.4 134.0L300.4 134.0L301.4 134.0L302.5 134.0L303.5 134.0L304.5 134.0L305.6 134.0L306.6 134.0L307.6 134.0L308.7 134.0L309.7 134.0L310.8 134.0L311.8 134.0L312.8 134.0L313.9 134.1L314.9 134.1L315.9 134.1L317.0 134.1L318.0 134.1L319.0 134.1L320.1 134.1L321.1 134.1L322.1 134.1L323.2 134.1L324.2 134.1L325.2 134.1L326.3 134.1L327.3 134.1L328.3 134.1L329.4 134.1L330.4 134.1L331.5 134.1L332.5 134.1L333.5 134.1L334.6 134.1L335.6 134.1L336.6 134.1L337.7 134.1L338.7 134.1L339.7 134.1L340.8 134.1L341.8 134.1L342.8 134.1L343.9 134.1L344.9 134.1L345.9 134.1L347.0 134.1L348.0 134.1L349.0 134.1L350.1 134.1L351.1 134.1L352.1 134.1L353.2 134.1L354.2 134.1L355.3 134.1L356.3 134.1L357.3 134.1L358.4 134.1L359.4 134.2L360.4 134.2L361.5 134.2L362.5 134.2L363.5 134.2L364.6 134.2L365.6 134.2L366.6 134.2L367.7 134.2L368.7 134.2L369.7 134.2L370.8 134.2L371.8 134.2L372.9 134.2L373.9 134.2L374.9 134.2L376.0 134.2L377.0 134.2L378.0 134.2L379.1 134.2L380.1 134.2L381.1 134.2L382.2 134.2L383.2 134.2L384.2 134.2L385.3 134.2L386.3 134.2L387.3 134.2L388.4 134.2L389.4 134.2L390.4 134.2L391.5 134.2L392.5 134.2L393.5 134.2L394.6 134.2L395.6 134.2L396.7 134.2L397.7 134.2L398.7 134.2L399.8 134.2L400.8 134.2L401.8 134.2L402.9 134.2L403.9 134.2L404.9 134.2L406.0 134.2L407.0 134.2L408.0 134.2L409.1 134.2L410.1 134.2L411.1 134.2L412.2 134.2L413.2 134.2L414.2 134.2L415.3 134.2L416.3 134.2L417.4 134.2L418.4 134.2L419.4 134.2L420.5 134.2L421.5 134.2L422.5 134.2L423.6 134.2L424.6 134.2L425.6 134.2L426.7 134.2L427.7 134.2L428.7 134.2L429.8 134.2L430.8 134.2L431.8 134.2L432.9 134.2L433.9 134.2L435.0 134.2L436.0 134.2L437.0 134.2L438.1 134.2L439.1 134.2L440.1 134.2L441.2 134.2L442.2 134.2L443.2 134.2L444.3 134.2L445.3 134.2L446.3 134.2L447.4 134.2L448.4 134.2L449.4 134.2L450.5 134.2L451.5 134.2L452.5 134.2L453.6 134.2L454.6 134.2L455.6 134.2L456.7 134.2L457.7 134.2L458.8 134.2L459.8 134.2L460.8 134.2L461.9 134.2L462.9 134.2L463.9 134.2L465.0 134.2L466.0 134.2" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M52.0 134.2L466.0 134.2" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M52.0 51.4L72.7 92.8L93.4 113.5L114.1 123.8L134.8 129.0L155.5 131.6L176.2 132.9L196.9 133.6L217.6 133.9L238.3 134.0L259.0 134.1L279.7 134.2L300.4 134.2L321.1 134.2L341.8 134.2L362.5 134.2L383.2 134.2L403.9 134.2L424.6 134.2L445.3 134.2L466.0 134.2" fill="none" stroke="#b8420f" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="52.0" cy="51.4" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="72.7" cy="92.8" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="93.4" cy="113.5" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="114.1" cy="123.8" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="134.8" cy="129.0" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="155.5" cy="131.6" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="176.2" cy="132.9" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="196.9" cy="133.6" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="217.6" cy="133.9" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="238.3" cy="134.0" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="259.0" cy="134.1" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="279.7" cy="134.2" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="300.4" cy="134.2" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="321.1" cy="134.2" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="341.8" cy="134.2" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="362.5" cy="134.2" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="383.2" cy="134.2" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="403.9" cy="134.2" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="424.6" cy="134.2" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="445.3" cy="134.2" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+<circle cx="466.0" cy="134.2" r="4" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+</g>
+<text x="391.2" y="126.2" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">exact</tspan></text>
+<text x="204.9" y="125.6" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">Euler</tspan></text>
+</svg>

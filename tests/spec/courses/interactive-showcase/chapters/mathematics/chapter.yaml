@@ -1,0 +1,9 @@
+id: mathematics
+title: "Mathematics"
+lessons:
+  - lessons/01-secant-to-tangent.mcf
+  - lessons/02-riemann-sums.mcf
+  - lessons/03-taylor-polynomials.mcf
+  - lessons/04-plane-transformations.mcf
+  - lessons/05-projection-and-fitting.mcf
+  - lessons/06-surfaces.mcf

@@ -1,0 +1,180 @@
+---
+id: plane-transformations
+title: "What a matrix does to the plane"
+description: "Columns, determinants, and directions that do not turn."
+estimated_duration: PT40M
+---
+
+:::mcf-activity
+type: notes
+id: matrix-notes
+title: "Read the columns"
+:::
+
+A $2 \times 2$ matrix moves every point of the plane. That sounds like a lot to keep track of, but two arrows tell you everything: where
+$\begin{pmatrix}1\\0\end{pmatrix}$ goes and where $\begin{pmatrix}0\\1\end{pmatrix}$ goes. They land on the **columns** of the matrix.
+
+Drag the tips of the two arrows.
+*Predict before you drag:* what happens to the grid when both arrows point in the same direction?
+
+```mcf-figure
+id: transform
+title: "The plane under $\\begin{pmatrix}a & b\\\\ c & d\\end{pmatrix}$"
+description: >-
+  A square grid, the unit square, and the two unit arrows after a linear transformation. The first arrow ends at (a, c), the second at (b, d).
+  Changing an entry slants, stretches, or flips the grid. The unit square becomes a parallelogram whose area is the size of the determinant.
+  When both arrows lie on one line the grid collapses onto that line.
+parameters:
+  - {id: a, label: "$a$", value: 1.5, minimum: -3, maximum: 3, step: 0.25}
+  - {id: b, label: "$b$", value: 0.5, minimum: -3, maximum: 3, step: 0.25}
+  - {id: c, label: "$c$", value: 0.5, minimum: -3, maximum: 3, step: 0.25}
+  - {id: d, label: "$d$", value: 1, minimum: -3, maximum: 3, step: 0.25}
+definitions:
+  - {id: det, expression: "a*d - b*c", label: "Determinant $ad - bc$"}
+views:
+  - type: diagram
+    extent: {x: [-5, 5], y: [-4, 4]}
+    marks:
+      - {type: segment, from: ["a*i - 8*b", "c*i - 8*d"], to: ["a*i + 8*b", "c*i + 8*d"], repeat: {index: i, from: -8, to: 8}, emphasis: muted}
+      - {type: segment, from: ["b*i - 8*a", "d*i - 8*c"], to: ["b*i + 8*a", "d*i + 8*c"], repeat: {index: i, from: -8, to: 8}, emphasis: muted}
+      - {type: polygon, points: [[0, 0], ["a", "c"], ["a + b", "c + d"], ["b", "d"]], fill: true, series: 3, label: area, value: "abs(det)"}
+      - {type: arrow, from: [0, 0], to: ["a", "c"], series: 1, emphasis: strong, label: first column}
+      - {type: arrow, from: [0, 0], to: ["b", "d"], series: 2, emphasis: strong, label: second column}
+      - {type: point, x: "a", y: "c", drag: [x, y], series: 1}
+      - {type: point, x: "b", y: "d", drag: [x, y], series: 2}
+observations: [det]
+fallback:
+  image: assets/images/transform.svg
+  table:
+    columns: ["Matrix", "Effect", "Determinant"]
+    rows:
+      - ["$\\begin{pmatrix}2&0\\\\0&1\\end{pmatrix}$", "stretch along $x$", 2]
+      - ["$\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$", "quarter turn", 1]
+      - ["$\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$", "mirror at $y = x$", -1]
+      - ["$\\begin{pmatrix}1&2\\\\0.5&1\\end{pmatrix}$", "collapse onto a line", 0]
+```
+
+The determinant is the factor by which areas grow. A negative determinant means that the plane was also flipped over: going from the first arrow
+to the second now turns clockwise. A determinant of zero means that the plane was pressed flat, and no matrix can undo that.
+
+## Directions that stay
+
+Most arrows turn when a matrix acts on them. A few only get longer or shorter. They are the **eigenvectors**, and the factor is the **eigenvalue**. Turn the arrow $u$ and look
+for the directions in which $Au$ points along $u$.
+
+```mcf-figure
+id: eigen
+title: "$u$ and $Au$ for $A = \\begin{pmatrix}2 & 1\\\\ 1 & 2\\end{pmatrix}$"
+description: >-
+  An arrow u of length one that can be turned through all angles, and its image A u. In most directions the two arrows form an angle. In two directions they point the same
+  way; in one of them A u is longer than u, in the other it has the same length.
+parameters:
+  - {id: angle, label: "Direction of $u$", unit: degrees, value: 10, minimum: 0, maximum: 180, step: 1}
+definitions:
+  - {id: ux, expression: "cos(angle*pi/180)"}
+  - {id: uy, expression: "sin(angle*pi/180)"}
+  - {id: vx, expression: "2*ux + uy"}
+  - {id: vy, expression: "ux + 2*uy"}
+  - {id: between, expression: "atan2(ux*vy - uy*vx, ux*vx + uy*vy)*180/pi", label: "Angle from $u$ to $Au$", unit: degrees}
+  - {id: factor, expression: "hypot(vx, vy)", label: "Length of $Au$"}
+views:
+  - type: diagram
+    extent: {x: [-3.5, 3.5], y: [-0.5, 3.5]}
+    marks:
+      - {type: parametric, x: "2*cos(s) + sin(s)", y: "cos(s) + 2*sin(s)", variable: s, domain: [0, "pi"], emphasis: muted, label: "all images"}
+      - {type: line, through: [0, 0], slope: "tan(angle*pi/180)", line: dotted, emphasis: muted}
+      - {type: arc, center: [0, 0], radius: 0.6, start: "angle*pi/180", end: "(angle + between)*pi/180", series: 3, label: turn, when: "abs(between) > 3"}
+      - {type: arrow, from: [0, 0], to: ["vx", "vy"], series: 2, label: Au}
+      - {type: arrow, from: [0, 0], to: ["ux", "uy"], series: 1, emphasis: strong, label: u}
+observations: [between, factor]
+fallback:
+  image: assets/images/eigen.svg
+  table:
+    columns: ["Direction of $u$", "Angle from $u$ to $Au$", "Length of $Au$"]
+    rows: [["$0°$", "$26.6°$", 2.236], ["$45°$", "$0°$", 3], ["$90°$", "$-26.6°$", 2.236], ["$135°$", "$0°$", 1], ["$180°$", "$26.6°$", 2.236]]
+  text: "In all directions except $135°$, $Au$ lies nearer to the $45°$ line than $u$, or on it."
+```
+
+```mcf-steps
+id: eigen-algebra
+title: "Finding the two directions by algebra"
+steps:
+  - id: condition
+    title: "Write the condition"
+    content: "$Au = \\lambda u$ is the same as $(A - \\lambda I)u = 0$. A matrix sends an arrow that is not zero to zero only if its determinant is zero."
+  - id: polynomial
+    title: "Set the determinant to zero"
+    content: |-
+      $$\det\begin{pmatrix}2-\lambda & 1\\ 1 & 2-\lambda\end{pmatrix} = (2-\lambda)^2 - 1 = 0$$
+    check:
+      id: eigen-larger
+      type: numeric
+      prompt: "What is the larger solution $\\lambda$?"
+      answer: 3
+      explanation: "$2 - \\lambda = \\pm 1$, so $\\lambda = 1$ or $\\lambda = 3$."
+  - id: vectors
+    title: "Insert each value"
+    content: |-
+      For $\lambda = 3$ the first row reads $-u_1 + u_2 = 0$: the direction $\begin{pmatrix}1\\1\end{pmatrix}$, which is $45°$.
+      For $\lambda = 1$ it reads $u_1 + u_2 = 0$: the direction $\begin{pmatrix}-1\\1\end{pmatrix}$, which is $135°$.
+    figure: {id: eigen, set: {angle: 45}}
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: matrix-practice
+title: "Your turn"
+:::
+
+```mcf-question
+id: quarter-turn
+type: matrix
+prompt: "Give the matrix that turns the plane by $90°$ counterclockwise."
+answer: [[0, -1], [1, 0]]
+scoring: partial
+hint: "Where does $\\begin{pmatrix}1\\\\0\\end{pmatrix}$ land? That is the first column."
+feedback_cases:
+  - {answer: [[0, 1], [-1, 0]], feedback: "That turns clockwise. You may have written the images as rows; they are the columns."}
+  - {answer: [[0, 1], [1, 0]], feedback: "That is a mirror image, not a turn: its determinant is $-1$."}
+explanation: "$\\begin{pmatrix}1\\\\0\\end{pmatrix}$ goes to $\\begin{pmatrix}0\\\\1\\end{pmatrix}$ and $\\begin{pmatrix}0\\\\1\\end{pmatrix}$ to $\\begin{pmatrix}-1\\\\0\\end{pmatrix}$."
+```
+
+```mcf-question
+id: flip-and-double
+type: manipulative
+figure: transform
+prompt: "Make a transformation that doubles every area and also flips the plane over."
+checks:
+  - {expression: "abs(abs(det) - 2) < 0.001", feedback: "The area of the parallelogram is not 2."}
+  - {expression: "det < 0", feedback: "The plane is not flipped: from the first arrow to the second you still turn counterclockwise."}
+answer: {a: 2, b: 0, c: 0, d: -1}
+scoring: partial
+explanation: "Any matrix with $ad - bc = -2$ works, for example a stretch by 2 along $x$ and a mirror image at the $x$ axis."
+```
+
+```mcf-question
+id: find-eigenvector
+type: manipulative
+figure: eigen
+prompt: "Turn $u$ to the direction in which the matrix changes neither its direction nor its length."
+checks:
+  - {expression: "abs(between) < 0.5", feedback: "$Au$ does not point along $u$ yet."}
+  - {expression: "abs(factor - 1) < 0.01", feedback: "Right idea, but in this direction the length changes."}
+answer: {angle: 135}
+explanation: "At $135°$ the eigenvalue is 1. At $45°$ the direction is kept too, but the length is tripled."
+```
+
+```mcf-question
+id: normalized-eigenvector
+type: matrix
+prompt: "Give the eigenvector for $\\lambda = 3$ with length 1 and positive entries, as a column. You may type expressions such as `1/sqrt(5)`."
+answer: [["1/sqrt(2)"], ["1/sqrt(2)"]]
+row_labels: ["$u_1$", "$u_2$"]
+feedback_cases:
+  - {answer: [[1], [1]], feedback: "The direction is right. Its length is $\\sqrt 2$, not 1."}
+explanation: "Divide $\\begin{pmatrix}1\\\\1\\end{pmatrix}$ by its length $\\sqrt 2$."
+```
+
+:::mcf-end

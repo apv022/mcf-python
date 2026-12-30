@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 395" role="img" aria-label="A square grid, the unit square, and the two unit arrows after a linear transformation. The first arrow ends at (a, c), the second at (b, d). Changing an entry slants, stretches, or flips the grid. The unit square becomes a parallelogram whose area is the size of the determinant. When both arrows lie on one line the grid collapses onto that line." font-family="system-ui, sans-serif" fill="#222">
+<rect width="480" height="395" fill="#fff"/>
+<clipPath id="clip0"><rect x="8" y="10.0" width="464" height="371.2"/></clipPath>
+<g clip-path="url(#clip0)">
+<path d="M-502.4 752.4L-131.2 10.0" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-432.8 729.2L-61.6 -13.2" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-363.2 706.0L8.0 -36.4" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-293.6 682.8L77.6 -59.6" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-224.0 659.6L147.2 -82.8" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-154.4 636.4L216.8 -106.0" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-84.8 613.2L286.4 -129.2" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-15.2 590.0L356.0 -152.4" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M54.4 566.8L425.6 -175.6" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M124.0 543.6L495.2 -198.8" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M193.6 520.4L564.8 -222.0" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M263.2 497.2L634.4 -245.2" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M332.8 474.0L704.0 -268.4" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M402.4 450.8L773.6 -291.6" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M472.0 427.6L843.2 -314.8" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M541.6 404.4L912.8 -338.0" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M611.2 381.2L982.4 -361.2" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-502.4 752.4L611.2 381.2" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-479.2 706.0L634.4 334.8" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-456.0 659.6L657.6 288.4" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-432.8 613.2L680.8 242.0" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-409.6 566.8L704.0 195.6" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-386.4 520.4L727.2 149.2" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-363.2 474.0L750.4 102.8" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-340.0 427.6L773.6 56.4" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-316.8 381.2L796.8 10.0" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-293.6 334.8L820.0 -36.4" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-270.4 288.4L843.2 -82.8" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-247.2 242.0L866.4 -129.2" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-224.0 195.6L889.6 -175.6" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-200.8 149.2L912.8 -222.0" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-177.6 102.8L936.0 -268.4" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-154.4 56.4L959.2 -314.8" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M-131.2 10.0L982.4 -361.2" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M240.0 195.6L309.6 172.4L332.8 126.0L263.2 149.2Z" fill="#2f7d32" fill-opacity="0.22" stroke="#2f7d32" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M240.0 195.6L309.6 172.4" fill="none" stroke="#1f5fa8" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M309.6 172.4L302.3 179.1L299.8 171.4Z" fill="#1f5fa8"/>
+<path d="M240.0 195.6L263.2 149.2" fill="none" stroke="#b8420f" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M263.2 149.2L262.8 159.1L255.6 155.4Z" fill="#b8420f"/>
+<circle cx="309.6" cy="172.4" r="5.5" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="263.2" cy="149.2" r="5.5" fill="#b8420f" stroke="#fff" stroke-width="1.5"/>
+</g>
+<text x="294.4" y="152.8" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">area = 1.25</tspan></text>
+<text x="317.6" y="190.4" text-anchor="start" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">first column</tspan></text>
+<text x="255.2" y="141.2" text-anchor="end" font-size="13" paint-order="stroke" stroke="#fff" stroke-width="3"><tspan dy="0">second column</tspan></text>
+</svg>

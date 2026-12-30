@@ -1,0 +1,5 @@
+id: chemistry
+title: "Chemistry"
+lessons:
+  - lessons/01-first-order-decay.mcf
+  - lessons/02-titration.mcf

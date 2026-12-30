@@ -1,0 +1,132 @@
+---
+id: annotated-cell
+title: "A labelled picture: the plant cell"
+description: "An illustration whose labels can be opened, and a flow of energy through it."
+estimated_duration: PT20M
+---
+
+:::mcf-activity
+type: notes
+id: cell-notes
+title: "Parts and jobs"
+:::
+
+A leaf cell has to do two things that sound contradictory: store energy from light, and spend energy to stay
+alive. Different parts of the cell do the two jobs. Open each label and ask: *does this part store, spend, or
+separate?*
+
+```mcf-figure
+id: cell
+title: "A leaf cell, simplified"
+description: >-
+  A box-shaped cell with a thick wall. Inside are a large central vacuole, a round nucleus at the upper left, four
+  green oval chloroplasts along the edge, and two smaller mitochondria at the lower right. Each part has a label that opens an
+  explanation. A switch shows or hides the labels, so that you can test yourself.
+caption: "Not to scale. A real leaf cell has dozens of chloroplasts."
+parameters:
+  - {id: names, label: "Show names", type: boolean, value: true}
+views:
+  - type: diagram
+    extent: {x: [0, 12], y: [0, 9]}
+    marks:
+      - {type: rectangle, from: [0.6, 0.6], to: [11.4, 8.4], emphasis: strong, detail: "**Cell wall.** Stiff cellulose outside the membrane. It lets the cell press outward without bursting, which is what holds a leaf up. *Separates.*"}
+      - {type: rectangle, from: [0.9, 0.9], to: [11.1, 8.1], line: dashed, detail: "**Cell membrane.** A thin film that decides what enters and leaves. *Separates.*"}
+      - {type: ellipse, center: [6.3, 4.4], rx: 2.9, ry: 2, series: 4, fill: true, detail: "**Vacuole.** A bag of water and dissolved substances. When it loses water the leaf wilts. *Stores* water, not energy."}
+      - {type: circle, center: [2.6, 6.2], radius: 1.1, series: 3, fill: true, detail: "**Nucleus.** Holds the DNA, the instructions for building proteins."}
+      - {type: ellipse, center: ["2.2 + 2.6*i", "if(mod(i, 2) == 0, 1.7, 1.9)"], rx: 0.95, ry: 0.5, rotation: "0.2*i", series: 1, fill: true, repeat: {index: i, from: 0, to: 2}, detail: "**Chloroplast.** Uses light to build sugar from carbon dioxide and water. *Stores* energy in sugar."}
+      - {type: ellipse, center: [9.6, 7.2], rx: 0.95, ry: 0.5, series: 1, fill: true, detail: "**Chloroplast.** Uses light to build sugar from carbon dioxide and water. *Stores* energy in sugar."}
+      - {type: ellipse, center: [10, "2.3 + 1.2*i"], rx: 0.6, ry: 0.35, series: 2, fill: true, repeat: {index: i, from: 0, to: 1}, detail: "**Mitochondrion.** Releases the energy of sugar in small usable amounts, day and night. *Spends* sugar."}
+      - {type: text, at: [6.3, 4.4], text: vacuole, when: "names"}
+      - {type: text, at: [2.6, 6.2], text: nucleus, when: "names"}
+      - {type: text, at: [2.4, 2.6], text: chloroplast, when: "names"}
+      - {type: text, at: [9.9, 4.2], text: mitochondria, when: "names"}
+      - {type: text, at: [6, 8.7], text: cell wall, when: "names"}
+fallback:
+  image: assets/images/cell.svg
+  table:
+    columns: ["Part", "Job"]
+    rows:
+      - ["Cell wall", "Holds the shape"]
+      - ["Membrane", "Controls what passes"]
+      - ["Vacuole", "Stores water"]
+      - ["Nucleus", "Holds the DNA"]
+      - ["Chloroplast", "Light energy to sugar"]
+      - ["Mitochondrion", "Sugar to usable energy"]
+```
+
+The two energy jobs form a loop. What one part gives off, the other takes in:
+
+```mcf-figure
+id: energy-loop
+title: "Matter goes round, energy goes through"
+description: >-
+  A flow diagram with a loop between chloroplast and mitochondrion, in which matter goes round. Energy enters the loop as light and
+  leaves it as heat.
+views:
+  - type: flow
+    direction: right
+    nodes:
+      - {id: light, text: Light, shape: terminal}
+      - {id: chloroplast, text: Chloroplast, detail: "Photosynthesis: $\\mathrm{6\\,CO_2 + 6\\,H_2O \\to C_6H_{12}O_6 + 6\\,O_2}$"}
+      - {id: mitochondrion, text: Mitochondrion, detail: "Respiration: the same equation from right to left, in many small steps."}
+      - {id: work, text: Work of the cell}
+      - {id: heat, text: Heat, shape: terminal}
+    edges:
+      - {from: light, to: chloroplast}
+      - {from: chloroplast, to: mitochondrion, label: "sugar, O_2"}
+      - {from: mitochondrion, to: chloroplast, label: "CO_2, water", line: dashed}
+      - {from: mitochondrion, to: work, label: usable energy}
+      - {from: work, to: heat}
+fallback:
+  text: |-
+    - Light → chloroplast
+    - Chloroplast → mitochondrion: sugar and oxygen
+    - Mitochondrion → chloroplast: carbon dioxide and water
+    - Mitochondrion → work of the cell → heat
+```
+
+Follow the dashed arrow: atoms return and are used again. No arrow returns from *heat*: energy passes through once.
+That is why the leaf needs new light every day, while the same atoms can go round many times. A plant that grows does need more
+carbon than the loop returns. It takes it from the air as carbon dioxide, not from the soil.
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: cell-practice
+title: "Check yourself"
+:::
+
+Hide the names in the figure first.
+
+```mcf-question
+id: cell-match
+type: matching
+figure: cell
+prompt: "Match each part with what would go wrong first without it."
+premises:
+  - {id: vacuole, text: "Vacuole"}
+  - {id: chloroplast, text: "Chloroplast"}
+  - {id: mitochondrion, text: "Mitochondrion"}
+responses:
+  - {id: limp, text: "The leaf goes limp"}
+  - {id: no-sugar, text: "No new sugar is made"}
+  - {id: no-energy, text: "Sugar is there but cannot be used"}
+  - {id: no-wall, text: "The cell has no boundary"}
+answer: {vacuole: limp, chloroplast: no-sugar, mitochondrion: no-energy}
+scoring: partial
+explanation: "Water pressure keeps the leaf firm, chloroplasts make sugar, and mitochondria turn sugar into usable energy."
+```
+
+```mcf-question
+id: cell-night
+type: multiple_choice
+prompt: "At night, a leaf cell"
+options:
+  - {id: stops, text: "does nothing, because there is no light.", feedback: "Mitochondria do not need light. A cell without usable energy dies within hours."}
+  - {id: respires, text: "takes in oxygen and gives off carbon dioxide.", feedback: "Yes. Only the mitochondrion's part of the loop is running."}
+  - {id: reversed, text: "runs its chloroplasts backwards.", feedback: "Sugar is broken down in a different part of the cell, not in the chloroplast."}
+answer: respires
+```
+
+:::mcf-end

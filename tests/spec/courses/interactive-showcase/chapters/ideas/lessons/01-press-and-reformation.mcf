@@ -1,0 +1,165 @@
+---
+id: press-and-reformation
+title: "Did the printing press cause the Reformation?"
+description: "A timeline shows order. An argument has to show more."
+estimated_duration: PT45M
+rubrics:
+  - id: paragraph
+    title: "Causal paragraph"
+    criteria:
+      - id: claim
+        description: "Makes a claim about cause, not only about order."
+        levels:
+          - {id: full, description: "A claim that names a mechanism.", points: 2}
+          - {id: part, description: "A claim without a mechanism.", points: 1}
+          - {id: none, description: "Only a sequence of events.", points: 0}
+      - id: objection
+        description: "Deals with the case of Jan Hus or another objection."
+        levels:
+          - {id: full, description: "States it fairly and answers it.", points: 2}
+          - {id: part, description: "Mentions it.", points: 1}
+          - {id: none, description: "Leaves it out.", points: 0}
+---
+
+:::mcf-activity
+type: notes
+id: press-notes
+title: "After is not because"
+:::
+
+In the 1450s Johannes Gutenberg printed a Bible in Mainz with movable metal type. Two generations later, Martin Luther's criticism of the Church split western Christianity. The press came first. Was it therefore the cause?
+
+Read the events in order and look for the one that does *not* fit the simple story.
+
+```mcf-figure
+id: press-timeline
+title: "A century and a half of reform and print"
+description: >-
+  A timeline from 1402 to 1555. Jan Hus and his followers call for reform between about 1402 and 1436, before printing with movable type in Europe. Gutenberg's Bible appears about 1455. Presses spread through Europe until 1500. Luther's
+  theses follow in 1517, his German New Testament in 1522, and the Peace of Augsburg in 1555.
+views:
+  - type: timeline
+    unit: year
+    events:
+      - {id: hus, range: {from: 1402, to: 1436}, date: "c. 1402 to 1436", title: "Hus and the Hussites", series: 2, detail: "Jan Hus preached against the sale of indulgences in Prague and was burned at Constance in 1415. His followers held out in Bohemia for two decades. **No printing press was involved.**"}
+      - {id: bible, at: 1455, date: "c. 1455", title: "Gutenberg's Bible", detail: "About 180 copies were made. A scribe needed many months for one."}
+      - {id: spread, range: {from: 1455, to: 1500}, date: "1455 to 1500", title: "Presses spread", detail: "By 1500 there were presses in more than 200 European towns."}
+      - {id: theses, at: 1517, date: "31 October 1517", title: "Luther's 95 theses", series: 2, detail: "Written in Latin for scholars. Within months they had been printed in several cities and translated into German."}
+      - {id: worms, at: 1521, date: "April 1521", title: "Diet of Worms", series: 2, detail: "Luther refused to take back his writings before the emperor. The Edict of Worms banned them, and printers went on printing them."}
+      - {id: testament, at: 1522, date: "September 1522", title: "New Testament in German", series: 2, detail: "A new edition was needed within three months, although a copy was expensive."}
+      - {id: augsburg, at: 1555, date: "1555", title: "Peace of Augsburg", series: 2, detail: "Each prince of the Empire could now choose between the Catholic and the Lutheran confession for his land."}
+fallback:
+  table:
+    columns: ["Date", "Event"]
+    rows:
+      - ["c. 1402 to 1436", "Hus and the Hussites in Bohemia"]
+      - ["c. 1455", "Gutenberg's Bible"]
+      - ["1455 to 1500", "Presses spread to more than 200 towns"]
+      - ["31 October 1517", "Luther's 95 theses"]
+      - ["April 1521", "Diet of Worms"]
+      - ["September 1522", "New Testament in German"]
+      - ["1555", "Peace of Augsburg"]
+```
+
+A century before Luther, Jan Hus had said many of the same things, and a movement followed him without a single printed page. So the press was not *necessary* for a reform movement. But the Hussites stayed in Bohemia, and Luther's ideas were everywhere within a few years. Perhaps the press explains not the *beginning* but the *reach*.
+
+An argument map makes such a line of thought visible. Test every arrow: does the statement where it starts really say something for, or against, the one where it ends?
+
+```mcf-figure
+id: argument
+title: "An argument, taken apart"
+description: >-
+  An argument map with one main claim about print and the Reformation. Two reasons support it, one objection speaks against it, and a reply limits what follows from the objection.
+views:
+  - type: flow
+    direction: down
+    nodes:
+      - {id: claim, text: "Print turned a local protest into a European movement", emphasis: strong, shape: terminal}
+      - {id: speed, text: "The writings spread faster than authorities could react", detail: "Evidence: the theses were reprinted within months, and the ban of 1521 did not stop the printers."}
+      - {id: language, text: "People without Latin could read them", detail: "Evidence: the German New Testament of 1522 needed a new edition within three months. But most people could not read. They heard the texts read aloud, which is a weaker link."}
+      - {id: hus, text: "Hus started a movement without print", series: 2, detail: "This is the strongest objection. It is a fact, and it cannot be argued away."}
+      - {id: reply, text: "That movement stayed in one region", detail: "The reply does not deny the fact. It limits what follows from it."}
+    edges:
+      - {from: speed, to: claim, label: supports}
+      - {from: language, to: claim, label: supports}
+      - {from: hus, to: claim, label: objects, line: dashed}
+      - {from: reply, to: hus, label: limits, line: dashed}
+fallback:
+  text: |-
+    **Claim:** Print turned a local protest into a European movement.
+
+    - *Supports:* The writings spread faster than authorities could react.
+    - *Supports:* People without Latin could read them.
+    - *Objects:* Hus started a movement without print.
+        - *Limits the objection:* That movement stayed in one region.
+```
+
+Notice what the reply does. It does not call the objection wrong. It changes the claim into one that the objection no longer hits. Good historical arguments get narrower as they get stronger.
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: press-practice
+title: "Test the arrows"
+:::
+
+```mcf-question
+id: press-order
+type: ordering
+prompt: "Put these in order without looking at the timeline."
+items:
+  - {id: testament, text: "Luther's New Testament in German"}
+  - {id: hus, text: "Jan Hus is burned at Constance"}
+  - {id: bible, text: "Gutenberg's Bible"}
+  - {id: worms, text: "Diet of Worms"}
+answer: [hus, bible, worms, testament]
+scoring: partial
+```
+
+```mcf-question
+id: press-evidence
+type: multiple_select
+figure: argument
+prompt: "Which findings would *weaken* the claim that print gave the movement its reach?"
+options:
+  - {id: towns, text: "Towns with a press became Protestant no more often than similar towns without one.", feedback: "Yes. If print mattered, it should make a difference between otherwise similar towns."}
+  - {id: early, text: "Regions far from any press turned Protestant just as early.", feedback: "Yes. Then something else must have carried the ideas."}
+  - {id: catholic, text: "Catholic authors also used the press.", feedback: "Not by itself. A tool can matter although both sides use it, if one side uses it more or better."}
+  - {id: price, text: "Printed pamphlets were cheaper than manuscripts.", feedback: "This supports the claim: it explains how the reach became possible."}
+answer: [towns, early]
+scoring: partial
+```
+
+```mcf-question
+id: press-necessary
+type: short_answer
+prompt: "The case of Hus shows that print was not a ... condition for a reform movement. Which word is missing?"
+answers: ["necessary", "required"]
+feedback_cases:
+  - {answer: "sufficient", feedback: "That would need a case *with* print and *without* a movement. Hus is the other way round."}
+explanation: "A movement without print shows that print is not necessary. Whether it was enough on its own is another question."
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: assignment
+id: press-essay
+title: "Write the paragraph"
+evaluation: manual
+rubric: paragraph
+submission:
+  modes: [text]
+:::
+
+Write one paragraph of 150 to 200 words: *Would the Reformation have happened without the printing press?* State a claim that could be wrong, give one mechanism, and answer the strongest objection you know.
+
+```mcf-question
+id: press-plan
+type: open_response
+prompt: "First plan it. Write your claim, one reason, and one objection as three sentences."
+minimum_sentences: 3
+```
+
+:::mcf-end

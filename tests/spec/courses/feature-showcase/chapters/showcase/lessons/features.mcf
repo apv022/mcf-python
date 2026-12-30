@@ -1,0 +1,217 @@
+---
+id: features
+title: "Core features"
+description: "Rich content, assessment, reflection, ordering, matching, and assignments."
+estimated_duration: PT35M
+learning_outcomes:
+  - id: identify-portability
+    statement: "Explain why portable educational source is implementation-independent."
+  - id: distinguish-evaluation
+    statement: "Distinguish automatic, manual, completion, and ungraded evaluation."
+completion:
+  all:
+    - activity: rich-content
+      requirement: viewed
+    - activity: question-showcase
+      requirement: attempted
+    - activity: assessment-showcase
+      requirement: passed
+      minimum_score: 0.5
+---
+
+:::mcf-activity
+type: notes
+id: rich-content
+title: "Rich content"
+:::
+
+# Rich content
+
+Inline math: $e^{i\pi}+1=0$.
+
+$$
+\int_0^1 x\,dx=\frac12
+$$
+
+![MCF source can feed multiple readers](asset:format-diagram)
+
+| Type | Purpose |
+|---|---|
+| Notes | Instruction |
+| Practice | Formative work |
+| Assessment | Evaluation |
+| Assignment | Submitted work |
+
+```text
+MCF is readable source.
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: question-showcase
+title: "Question types"
+:::
+
+```mcf-question
+id: mc
+type: multiple_choice
+prompt: "Choose A."
+options:
+  - id: a
+    text: "A"
+    feedback: "Correct."
+  - id: b
+    text: "B"
+    feedback: "Try the first option."
+answer: a
+```
+
+```mcf-question
+id: ms
+type: multiple_select
+prompt: "Choose A and B."
+options:
+  - id: a
+    text: "A"
+  - id: b
+    text: "B"
+  - id: c
+    text: "C"
+answer: [a, b]
+scoring: partial
+```
+
+```mcf-question
+id: tf
+type: true_false
+prompt: "MCF is a source format."
+answer: true
+```
+
+```mcf-question
+id: num
+type: numeric
+prompt: "What is 1/2 as a percentage?"
+answer: 50
+unit: "%"
+tolerance:
+  absolute: 0.001
+```
+
+```mcf-question
+id: short
+type: short_answer
+prompt: "Name the format."
+answers:
+  - "MCF"
+  - "Modular Curriculum Format"
+normalization:
+  trim: true
+  case_sensitive: false
+  unicode: NFC
+```
+
+```mcf-question
+id: reflection
+type: open_response
+prompt: "Where would portable course source help you?"
+minimum_words: 20
+minimum_sentences: 2
+keywords: [portable, course, implementation]
+minimum_keywords: 2
+```
+
+```mcf-question
+id: match
+type: matching
+prompt: "Match each activity to its purpose."
+premises:
+  - id: notes
+    text: "Notes"
+  - id: practice
+    text: "Practice"
+  - id: assessment
+    text: "Assessment"
+responses:
+  - id: instruction
+    text: "Instruction"
+  - id: formative
+    text: "Formative work"
+  - id: evaluative
+    text: "Evaluative work"
+answer:
+  notes: instruction
+  practice: formative
+  assessment: evaluative
+scoring: partial
+```
+
+```mcf-question
+id: order
+type: ordering
+prompt: "Put the package hierarchy in order from broadest to narrowest."
+items:
+  - id: course
+    text: "Course"
+  - id: chapter
+    text: "Chapter"
+  - id: lesson
+    text: "Lesson"
+  - id: activity
+    text: "Activity"
+answer: [course, chapter, lesson, activity]
+scoring: partial
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: assessment
+id: assessment-showcase
+title: "Assessment"
+passing_score: 0.5
+:::
+
+```mcf-question
+id: assessed
+type: true_false
+prompt: "A compiler is one kind of MCF reader."
+answer: true
+points: 2
+required: true
+explanation: "Readers interpret source; compilers are readers that emit another form."
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: assignment
+id: portability-assignment
+title: "Explain portability"
+evaluation: manual
+submission:
+  modes: [text, file]
+  maximum_files: 1
+  accepted_media_types:
+    - text/plain
+    - application/pdf
+rubric: portable-source-explanation
+:::
+
+Explain how the same MCF source could be used by two substantially different
+applications. Include one concrete example for each application.
+
+```mcf-question
+id: essay
+type: essay
+prompt: "Explain why portable course source matters."
+rubric: portable-source-explanation
+evaluation: manual
+minimum_words: 40
+minimum_sentences: 3
+points: 2
+```
+
+:::mcf-end

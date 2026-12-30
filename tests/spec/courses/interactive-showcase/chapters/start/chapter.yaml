@@ -1,0 +1,5 @@
+id: start
+title: "Start here"
+lessons:
+  - lessons/01-reading-a-figure.mcf
+  - lessons/02-annotated-cell.mcf

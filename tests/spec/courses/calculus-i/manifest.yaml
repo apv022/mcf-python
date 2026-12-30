@@ -1,0 +1,64 @@
+mcf: "1.1"
+kind: course
+id: calculus-i
+title: "Calculus I: Change and Accumulation"
+language: en
+description: "A complete first-semester calculus course covering functions, limits, derivatives, integrals, and applications."
+authors:
+  - "MCF Project"
+license: CC-BY-4.0
+version: "1.1.0"
+cover: assets/images/cover.svg
+subjects:
+  - mathematics
+  - calculus
+keywords:
+  - functions
+  - limits
+  - derivatives
+  - integrals
+level:
+  label: undergraduate
+  identifier: first-year
+estimated_duration: PT18H
+prerequisites:
+  - statement: "Comfort with algebra, functions, and basic trigonometry."
+learning_outcomes:
+  - id: analyze-functions
+    statement: "Analyze functions, limits, and continuity."
+  - id: calculate-derivatives
+    statement: "Calculate and apply derivatives."
+  - id: calculate-integrals
+    statement: "Calculate and apply definite and indefinite integrals."
+assets:
+  - id: cover
+    source: assets/images/cover.svg
+    media_type: image/svg+xml
+    title: "Calculus I cover"
+    creator: "MCF Project"
+    license: CC-BY-4.0
+  - id: function-transformations
+    source: assets/images/function-transformations.svg
+    media_type: image/svg+xml
+    title: "Function transformations"
+    creator: "MCF Project"
+    license: CC-BY-4.0
+  - id: riemann-sum
+    source: assets/images/riemann-sum.svg
+    media_type: image/svg+xml
+    title: "Riemann sum"
+    creator: "MCF Project"
+    license: CC-BY-4.0
+  - id: secant-tangent
+    source: assets/images/secant-tangent.svg
+    media_type: image/svg+xml
+    title: "Secant lines approaching a tangent"
+    creator: "MCF Project"
+    license: CC-BY-4.0
+chapters:
+  - source: chapters/functions
+  - source: chapters/limits
+  - source: chapters/derivatives
+  - source: chapters/derivative-applications
+  - source: chapters/integrals
+  - source: chapters/integral-applications

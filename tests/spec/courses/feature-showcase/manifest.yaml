@@ -1,0 +1,59 @@
+mcf: "1.1"
+kind: course
+id: feature-showcase
+title: "MCF 1.1 Feature Showcase"
+language: en
+description: "A compact course exercising the complete MCF 1.1 core."
+authors: ["MCF Project"]
+license: CC-BY-4.0
+version: "1.1.0"
+subjects: [education, interoperability]
+keywords: [mcf, assessment, portability]
+level:
+  label: introductory
+  identifier: beginner
+estimated_duration: PT35M
+prerequisites:
+  - statement: "No prior MCF knowledge is required."
+learning_outcomes:
+  - id: recognize-source-format
+    statement: "Recognize the structure and capabilities of MCF source."
+  - id: compare-responses
+    statement: "Compare objective, manual, completion, and ungraded responses."
+relationships:
+  - type: has_translation
+    package: org.example.feature-showcase-fr
+    version: "1.1.0"
+    language: fr-CA
+    href: https://example.org/mcf/feature-showcase-fr.mcf.zip
+assets:
+  - id: format-diagram
+    source: assets/format-diagram.svg
+    media_type: image/svg+xml
+    title: "MCF source flow"
+    description: "MCF source flows into different readers and experiences."
+    creator: "MCF Project"
+    license: CC-BY-4.0
+rubrics:
+  - id: portable-source-explanation
+    title: "Portable-source explanation"
+    criteria:
+      - id: concept
+        description: "Explains the separation between source and implementation."
+        levels:
+          - id: complete
+            description: "Accurately explains the separation with a relevant example."
+            points: 2
+          - id: developing
+            description: "Identifies the separation but gives limited explanation."
+            points: 1
+          - id: insufficient
+            description: "Does not identify the separation."
+            points: 0
+extensions:
+  org.example.showcase-note:
+    required: false
+    data:
+      note: "Optional extension payloads must survive lossless editing."
+chapters:
+  - source: chapters/showcase

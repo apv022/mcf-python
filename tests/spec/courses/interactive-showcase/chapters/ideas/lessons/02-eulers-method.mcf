@@ -1,0 +1,156 @@
+---
+id: eulers-method
+title: "Computing a curve step by step"
+description: "Euler's method, and how a good method goes wrong with a careless step."
+estimated_duration: PT45M
+---
+
+:::mcf-activity
+type: notes
+id: euler-notes
+title: "Walk along the slope"
+:::
+
+Every simulation in this course is computed in small steps. The simplest way to do it is due to Leonhard Euler: *stand at a point, look which way the curve goes, take a straight step, look again.* For the decay $y' = -\lambda y$ this means
+
+$$
+y_{n+1} = y_n + d \cdot (-\lambda y_n).
+$$
+
+```mcf-figure
+id: euler-flow
+title: "The method as a flowchart"
+description: >-
+  A flowchart with one loop. Each round takes one straight step along the slope, and a question before every round decides whether the end time has been reached.
+views:
+  - type: flow
+    nodes:
+      - {id: start, text: "y = y_0, t = 0", shape: terminal}
+      - {id: test, text: "t < end?", shape: decision}
+      - {id: slope, text: "slope = f(t, y)"}
+      - {id: move, text: "y = y + d · slope", detail: "Both quantities use the *old* values. A frequent mistake is to update $t$ first."}
+      - {id: time, text: "t = t + d"}
+      - {id: done, text: "result y", shape: terminal}
+    edges:
+      - {from: start, to: test}
+      - {from: test, to: slope, label: "yes"}
+      - {from: slope, to: move}
+      - {from: move, to: time}
+      - {from: time, to: test}
+      - {from: test, to: done, label: "no"}
+fallback:
+  text: |-
+    1. Set $y = y_0$ and $t = 0$.
+    2. While $t$ is smaller than the end time: compute the slope $f(t, y)$, replace $y$ by $y + d \cdot \text{slope}$, replace $t$ by $t + d$.
+    3. The result is $y$.
+```
+
+*Predict:* the step $d$ gets larger and larger. Does the result simply become less exact, or does something new happen?
+
+```mcf-figure
+id: euler
+title: "Euler's method for $y' = -2y$"
+description: >-
+  The exact falling curve and the points computed by Euler's method, joined by straight lines. With small steps they follow the curve. With steps above 0.5, the computed value jumps to the other side of zero and back; above a step of 1, the jumps
+  grow with every step although the true curve goes to zero.
+parameters:
+  - {id: d, label: "Step $d$", value: 0.25, minimum: 0.05, maximum: 1.2, step: 0.05}
+definitions:
+  - {id: growth, expression: "1 - 2*d", label: "Factor per step"}
+model:
+  time: {end: 20, step: 1, label: "Steps taken", cursor: 20}
+  state:
+    - {id: y, initial: 1, next: "y + d*(-2*y)", label: "Computed value"}
+views:
+  - type: plot
+    x: {label: t, minimum: 0, maximum: 5}
+    y: {label: y, minimum: -1.5, maximum: 1.5}
+    marks:
+      - {type: function, expression: "exp(-2*x)", emphasis: muted, label: exact}
+      - {type: line, y: 0, emphasis: muted}
+      - {type: trajectory, x: "t*d", y: "y", series: 2, label: Euler}
+      - {type: point, x: "i*d", y: "growth^i", repeat: {index: i, from: 0, to: 20}, series: 2}
+observations: [growth, y]
+fallback:
+  image: assets/images/euler.svg
+  table:
+    columns: ["Step $d$", "Factor $1 - 2d$", "What happens"]
+    rows: [[0.1, 0.8, "falls toward zero"], [0.5, 0, "zero after one step"], [0.8, -0.6, "jumps across zero, dies out"], [1.2, -1.4, "jumps and grows"]]
+```
+
+Something new happens. Each step multiplies the value by the same factor, $1 - 2d$. As long as this factor lies between $-1$ and $1$ the values die out, as they should. Beyond $d = 1$ it is below $-1$, and the computation explodes while the real quantity quietly goes to zero.
+
+This is the most important warning about simulations: **a result can look dramatic and be nothing but the method.** The test costs little. Halve the step and compute again. If the picture changes, do not trust it.
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: euler-practice
+title: "Steps and code"
+:::
+
+```mcf-question
+id: euler-by-hand
+type: matrix
+prompt: "Compute the first three values for $y' = -2y$, $y_0 = 1$, $d = 0.25$."
+answer: [[0.5, 0.25, 0.125]]
+column_labels: ["$y_1$", "$y_2$", "$y_3$"]
+scoring: partial
+feedback_cases:
+  - {answer: [["exp(-0.5)", "exp(-1)", "exp(-1.5)"]], tolerance: {absolute: 0.002}, feedback: "Those are the exact values. The question asks what the method produces."}
+explanation: "Each step multiplies by $1 - 2 \\cdot 0.25 = 0.5$."
+```
+
+```mcf-question
+id: euler-no-jump
+type: manipulative
+figure: euler
+prompt: "Find the largest step for which the computed values never jump to the other side of zero."
+checks:
+  - {expression: "growth > -0.001", feedback: "The values change sign."}
+  - {expression: "d > 0.46", feedback: "This works, but a larger step works as well."}
+answer: {d: 0.5}
+explanation: "The factor $1 - 2d$ must not be negative: $d \\le \\frac12$."
+```
+
+```mcf-question
+id: euler-limit
+type: expression
+prompt: "For $y' = -\\lambda y$ with a positive $\\lambda$: at which step size does the method begin to explode? Write `k` for $\\lambda$."
+answer: "2/k"
+variables: [{id: k, minimum: 0.5, maximum: 10}]
+feedback_cases:
+  - {answer: "1/k", feedback: "At this step the factor $1 - \\lambda d$ is zero. When is it $-1$?"}
+explanation: "The factor $1 - \\lambda d$ reaches $-1$ at $d = 2/\\lambda$."
+```
+
+```mcf-question
+id: euler-code
+type: code
+prompt: "Write a function that carries out `n` steps of Euler's method for $y' = f(t, y)$ and returns the last value."
+language: python
+starter: |
+  def euler(f, y0, d, n):
+      """Return y after n steps of size d, starting at t = 0."""
+      t, y = 0.0, y0
+      # your code
+      return y
+solution: |
+  def euler(f, y0, d, n):
+      """Return y after n steps of size d, starting at t = 0."""
+      t, y = 0.0, y0
+      for i in range(n):
+          y = y + d * f(t, y)
+          t = (i + 1) * d
+      return y
+tests:
+  - {description: "Three steps by hand", input: "euler(lambda t, y: -2 * y, 1.0, 0.25, 3)", expected: "0.125"}
+  - {description: "The slope depends on $t$ only", input: "euler(lambda t, y: t, 0.0, 1.0, 4)", expected: "6.0"}
+  - {description: "No step", input: "euler(lambda t, y: y, 5.0, 0.1, 0)", expected: "5.0"}
+hint: "Use the old `t` for the slope and change it afterwards."
+explanation: "Computing `t` as `(i + 1) * d` avoids the small errors that add up in `t = t + d`."
+points: 3
+```
+
+:::mcf-end

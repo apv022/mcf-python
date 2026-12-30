@@ -1,0 +1,97 @@
+---
+id: reading-a-figure
+title: "Reading a figure that moves"
+description: "Predict, change one thing, compare."
+estimated_duration: PT20M
+---
+
+:::mcf-activity
+type: notes
+id: triangle-notes
+title: "Three squares"
+:::
+
+A picture in a book shows one case. A figure you can change shows a whole family of cases, and that is
+only useful if you know what you are looking for. In this course, always work in this order:
+
+1. **Predict.** Say what will happen, and why, before you touch anything.
+2. **Change one thing.** Two changes at once cannot be told apart.
+3. **Compare.** Where was the prediction wrong? That is the part worth writing down.
+
+Try it with a right triangle whose legs have the lengths $a$ and $b$. A square stands on each side.
+*Before you move anything:* if $a$ doubles, does the area of the large square double?
+
+```mcf-figure
+id: triangle
+title: "Squares on the sides of a right triangle"
+description: >-
+  A right triangle with legs a and b along the axes and a square drawn outward on each of its three
+  sides. Changing a or b changes all three squares. The area of the square on the longest side
+  always equals the sum of the other two areas.
+parameters:
+  - {id: a, label: "Leg $a$", value: 2, minimum: 0.5, maximum: 4, step: 0.5}
+  - {id: b, label: "Leg $b$", value: 1.5, minimum: 0.5, maximum: 4, step: 0.5}
+definitions:
+  - {id: c, expression: "hypot(a, b)", label: "Long side $c$"}
+views:
+  - type: diagram
+    extent: {x: [-4.5, 8.5], y: [-4.5, 8.5]}
+    marks:
+      - {type: rectangle, from: [0, 0], to: ["a", "-a"], fill: true, series: 1, label: "a^2", value: "a^2", detail: "The square on the leg $a$ has the area $a^2$. Doubling $a$ multiplies it by four."}
+      - {type: rectangle, from: [0, 0], to: ["-b", "b"], fill: true, series: 2, label: "b^2", value: "b^2", detail: "The square on the leg $b$ has the area $b^2$ and does not notice a change of $a$."}
+      - {type: polygon, points: [["a", 0], [0, "b"], ["b", "a + b"], ["a + b", "a"]], fill: true, series: 3, label: "c^2", value: "c^2", detail: "The square on the long side. Its area is the sum of the other two."}
+      - {type: polygon, points: [[0, 0], ["a", 0], [0, "b"]], emphasis: strong}
+      - {type: angle, vertex: [0, 0], from: [1, 0], to: [0, 1]}
+      - {type: point, x: "a", y: 0, drag: [x], label: A}
+      - {type: point, x: 0, y: "b", drag: [y], label: B}
+observations:
+  - c
+  - {expression: "a^2 + b^2", label: "$a^2 + b^2$"}
+fallback:
+  image: assets/images/triangle.svg
+  table:
+    columns: ["$a$", "$b$", "$a^2$", "$b^2$", "$c^2$"]
+    rows: [[2, 1.5, 4, 2.25, 6.25], [4, 1.5, 16, 2.25, 18.25], [3, 4, 9, 16, 25]]
+```
+
+Doubling $a$ from 2 to 4 takes the large square from $6.25$ to $18.25$: much more than nothing, but not double
+and not four times either. Only the part $a^2$ grew by a factor of four; $b^2$ stayed. That is what
+$c^2 = a^2 + b^2$ says, read as a sentence about change.
+
+> The figure cannot *prove* the theorem. It shows that it holds for the cases you tried. A proof covers the
+> cases that you did not try.
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: triangle-practice
+title: "Try it"
+:::
+
+```mcf-question
+id: triangle-five
+type: manipulative
+figure: triangle
+prompt: "Set the legs so that the long side is exactly 5. Can you find a triangle whose sides are all whole numbers?"
+checks:
+  - {expression: "abs(c - 5) < 0.001", feedback: "The long side is not 5 yet. What must $a^2 + b^2$ be?"}
+answer: {a: 3, b: 4}
+hint: "You need two squares that add up to 25."
+explanation: "$3^2 + 4^2 = 9 + 16 = 25 = 5^2$. The legs 4 and 3 work as well."
+```
+
+```mcf-question
+id: triangle-double
+type: numeric
+figure: triangle
+prompt: "The legs are 1 and 3. The leg of length 1 is replaced by one of length 2. By how much does the area of the square on the long side grow?"
+answer: 3
+hint: "Only one of the two small squares changes."
+explanation: "The area goes from $1 + 9 = 10$ to $4 + 9 = 13$. The growth is $2^2 - 1^2 = 3$, whatever the other leg is."
+feedback_cases:
+  - {answer: 1, feedback: "That is how much the *length* of the leg grew. The question asks for an area."}
+  - {answer: 13, feedback: "That is the new area. The question asks for the difference to the old one."}
+```
+
+:::mcf-end

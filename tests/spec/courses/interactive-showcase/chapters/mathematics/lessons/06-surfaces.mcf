@@ -1,0 +1,116 @@
+---
+id: surfaces
+title: "Bowls and saddles"
+description: "A surface, its contour map, and its gradient, side by side."
+estimated_duration: PT30M
+---
+
+:::mcf-activity
+type: notes
+id: surface-notes
+title: "Three pictures of one function"
+:::
+
+A function of two variables is a landscape. You can look at it from the side, from above on a map with height lines, or as a field of arrows that point uphill. The function is
+
+$$
+g(x, y) = \frac{k x^2 + y^2}{2}.
+$$
+
+*Predict:* along the $y$ direction the surface always curves up. What does it look like for $k = 1$, for $k = 0$, and for $k = -1$?
+
+```mcf-figure
+id: surface
+title: "The surface $g(x, y) = \\frac{kx^2 + y^2}{2}$"
+description: >-
+  A curved surface over a square, seen from the side, and a map of the same function with height lines and arrows pointing uphill. For positive k the surface
+  is a bowl and the height lines are closed ovals. For k equal to zero it is a trough with straight parallel lines. For negative k it is a saddle: it rises along y and falls along x, and
+  the height lines are open curves.
+parameters:
+  - {id: k, label: "$k$", value: 1, minimum: -2, maximum: 2, step: 0.25}
+  - {id: px, label: "Point $x$", value: 1, minimum: -2, maximum: 2, step: 0.25}
+  - {id: py, label: "Point $y$", value: 1, minimum: -2, maximum: 2, step: 0.25}
+definitions:
+  - {id: g, arguments: [x, y], expression: "(k*x^2 + y^2)/2"}
+  - {id: height, expression: "g(px, py)", label: "Height at the point"}
+  - {id: steepness, expression: "hypot(k*px, py)", label: "Steepness at the point"}
+views:
+  - type: space
+    title: "From the side"
+    x: {label: x, minimum: -2, maximum: 2}
+    y: {label: y, minimum: -2, maximum: 2}
+    z: {label: z, minimum: -4, maximum: 6}
+    camera: {azimuth: -50, elevation: 28}
+    marks:
+      - {type: surface, expression: "g(x, y)", series: 1}
+      - {type: curve, x: "s", y: 0, z: "g(s, 0)", variable: s, domain: [-2, 2], series: 2, emphasis: strong, label: "along x"}
+      - {type: curve, x: 0, y: "s", z: "g(0, s)", variable: s, domain: [-2, 2], series: 3, emphasis: strong, label: "along y"}
+      - {type: point, x: "px", y: "py", z: "height", label: P}
+  - type: diagram
+    title: "From above"
+    extent: {x: [-2.2, 2.2], y: [-2.2, 2.2]}
+    marks:
+      - {type: vector_field, x: "k*x", y: "y", columns: 9, rows: 9, emphasis: muted}
+      - {type: contour, expression: "g(x, y)", levels: [-2, -1, -0.5, 0, 0.5, 1, 2, 3]}
+      - {type: arrow, from: ["px", "py"], to: ["px + 0.4*k*px", "py + 0.4*py"], series: 2, label: uphill}
+      - {type: point, x: "px", y: "py", drag: [x, y], label: P, emphasis: strong}
+observations: [height, steepness]
+fallback:
+  image: assets/images/surface.svg
+  table:
+    columns: ["$k$", "Along $x$", "Along $y$", "Shape at the origin"]
+    rows: [[1, "up", "up", "bowl, lowest point"], [0, "flat", "up", "trough"], [-1, "down", "up", "saddle"]]
+```
+
+The arrows cross the height lines at right angles. That is no accident: along a height line the height does not change, so the direction of the fastest change must have no part along the line. The arrow is the
+**gradient** $\nabla g = (kx,\ y)$.
+
+At the origin the gradient is zero for every $k$. A zero gradient alone therefore does not tell you whether you found a lowest point: on the saddle, one direction leads up and another one down.
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: surface-practice
+title: "Read the landscape"
+:::
+
+```mcf-question
+id: partial-x
+type: expression
+prompt: 'What is $\frac{\partial}{\partial x} \left(x^2 y + 3y^2\right)$?'
+answer: "2*x*y"
+variables: [{id: x, minimum: -2, maximum: 2}, {id: y, minimum: -2, maximum: 2}]
+hint: "Treat $y$ as a number that does not change."
+feedback_cases:
+  - {answer: "2*x*y + 6*y", feedback: "$3y^2$ does not change when only $x$ changes."}
+  - {answer: "x^2 + 6*y", feedback: "That is the derivative with respect to $y$."}
+  - {answer: "2*x", feedback: "The constant factor $y$ stays."}
+explanation: "Only $x^2y$ contains $x$; with $y$ fixed, its slope is $2xy$."
+```
+
+```mcf-question
+id: saddle-choice
+type: multiple_choice
+prompt: "At a point the gradient is zero. Moving along $x$ the function rises, moving along $y$ it falls. The point is"
+options:
+  - {id: minimum, text: "a lowest point", feedback: "Along $y$ you can go lower."}
+  - {id: saddle, text: "a saddle point", feedback: "Yes: up in one direction and down in another."}
+  - {id: impossible, text: "impossible, because a zero gradient means flat in all directions", feedback: "Flat to first order only. The curvature decides."}
+answer: saddle
+```
+
+```mcf-question
+id: make-trough
+type: manipulative
+figure: surface
+prompt: "Choose $k$ and move the point so that it lies at $x = 2$ but the steepest way up points exactly along $y$."
+checks:
+  - {expression: "px == 2 and abs(py) > 0.1", feedback: "The point should be at $x = 2$ and not on the $x$ axis."}
+  - {expression: "abs(k) < 0.001", feedback: "The arrow still has a part along $x$. Which $k$ removes it?"}
+answer: {k: 0, px: 2, py: 1}
+scoring: partial
+explanation: "The first component of the gradient is $kx$. At $x = 2$ it is zero only for $k = 0$: the trough."
+```
+
+:::mcf-end

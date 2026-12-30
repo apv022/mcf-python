@@ -1,0 +1,7 @@
+id: physics
+title: "Physics"
+lessons:
+  - lessons/01-projectile-with-drag.mcf
+  - lessons/02-damped-spring.mcf
+  - lessons/03-charging-a-capacitor.mcf
+  - lessons/04-field-of-two-charges.mcf

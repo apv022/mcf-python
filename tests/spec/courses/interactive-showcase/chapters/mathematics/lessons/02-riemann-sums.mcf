@@ -1,0 +1,162 @@
+---
+id: riemann-sums
+title: "Riemann sums"
+description: "Area as a limit of rectangles, and how fast the error disappears."
+estimated_duration: PT35M
+---
+
+:::mcf-activity
+type: notes
+id: riemann-notes
+title: "Measuring a curved area with straight pieces"
+:::
+
+What is the area under $f(x) = x^2/3$ between $0$ and $3$? Rectangles are easy to measure, so cover the area with $n$ of
+them, each of the width $w = 3/n$. The height is the value of $f$ somewhere in the strip: at its left edge, its middle, or its
+right edge.
+
+*Predict:* with the right edge, is the sum too large or too small? And which of the three rules will be best for the same $n$?
+
+```mcf-figure
+id: riemann
+title: "Rectangles under $f(x) = x^2/3$"
+description: >-
+  A rising curve from 0 to 3, the shaded area below it, and n rectangles of equal width on the same base. A choice sets whether each rectangle takes its height
+  at the left edge, the middle, or the right edge of its strip. More rectangles follow the curve more closely and the sum of their areas
+  approaches 3.
+parameters:
+  - {id: n, label: "Number of rectangles $n$", value: 6, minimum: 1, maximum: 60, step: 1}
+  - {id: place, label: "Height taken at", type: choice, value: 1, choices: [{value: 0, label: "left edge"}, {value: 0.5, label: "middle"}, {value: 1, label: "right edge"}]}
+definitions:
+  - {id: f, arguments: [x], expression: "x^2/3"}
+  - {id: w, expression: "3/n", label: "Width $w$"}
+  - {id: total, expression: "sum(i, 1, n, f((i - 1 + place)*w)*w)", label: "Sum of the areas"}
+  - {id: miss, expression: "total - 3", label: "Error"}
+views:
+  - type: plot
+    x: {label: x, minimum: 0, maximum: 3}
+    y: {label: y, minimum: 0, maximum: 3.2}
+    marks:
+      - {type: area, expression: "f(x)", emphasis: muted, label: "exact area", detail: "The area between the curve and the $x$ axis is exactly 3."}
+      - type: rectangle
+        from: ["(i - 1)*w", 0]
+        to: ["i*w", "f((i - 1 + place)*w)"]
+        repeat: {index: i, from: 1, to: "n"}
+        fill: true
+        series: 2
+      - {type: point, x: "(i - 1 + place)*w", y: "f((i - 1 + place)*w)", series: 2, when: "n <= 20", repeat: {index: i, from: 1, to: "n"}}
+      - {type: function, expression: "f(x)", emphasis: strong, label: "f(x)"}
+  - type: table
+    title: "The first rectangles"
+    columns:
+      - {label: "$i$", expression: "i"}
+      - {label: "height", expression: "f((i - 1 + place)*w)"}
+      - {label: "area", expression: "f((i - 1 + place)*w)*w"}
+    repeat: {index: i, from: 1, to: "min(n, 6)"}
+observations: [w, total, miss]
+fallback:
+  image: assets/images/riemann.svg
+  table:
+    columns: ["$n$", "left", "middle", "right"]
+    rows: [[3, 1.6667, 2.9167, 4.6667], [6, 2.2917, 2.9792, 3.7917], [12, 2.6354, 2.9948, 3.3854], [60, 2.9254, 2.9998, 3.0754]]
+```
+
+The function rises, so the right edge is the highest point of each strip and the sum is too large; the left edge gives too
+little. The middle does best by far, because in each strip the piece it misses nearly matches the piece it adds.
+
+Look at the errors for the right edge: $n = 6$ gives $0.79$, $n = 12$ gives $0.39$, and $n = 60$ gives $0.075$. Twice as many rectangles, half the error.
+For the middle, twice as many rectangles divide the error by *four*.
+
+```mcf-steps
+id: riemann-exact
+title: "The limit, exactly"
+steps:
+  - id: write
+    title: "Write the right sum"
+    content: |-
+      The right edge of strip $i$ is $x_i = i \cdot \frac 3n$:
+
+      $$S_n = \sum_{i=1}^{n} \frac{1}{3}\left(\frac{3i}{n}\right)^2 \frac 3n = \frac{9}{n^3} \sum_{i=1}^n i^2$$
+    hint: "Everything that does not contain $i$ can leave the sum."
+  - id: squares
+    title: "Use the sum of squares"
+    content: |-
+      $$\sum_{i=1}^n i^2 = \frac{n(n+1)(2n+1)}{6}$$
+    check:
+      id: riemann-formula
+      type: expression
+      prompt: 'Insert it and simplify. What is $S_n$ as a formula in $n$?'
+      answer: "3*(n + 1)*(2*n + 1)/(2*n^2)"
+      variables: [{id: n, minimum: 1, maximum: 60, integer: true}]
+      explanation: 'Any equivalent form is right, for example $3 + \frac{9}{2n} + \frac{3}{2n^2}$.'
+  - id: limit
+    title: "Let $n$ grow"
+    content: |-
+      $$S_n = 3 + \frac{9}{2n} + \frac{3}{2n^2} \longrightarrow 3$$
+    figure: {id: riemann, set: {n: 60, place: 1}}
+conclusion: "The integral $\\int_0^3 \\frac{x^2}{3}\\,dx$ is defined as this limit: $3$."
+```
+
+:::mcf-end
+
+:::mcf-activity
+type: practice
+id: riemann-practice
+title: "Work with it"
+:::
+
+```mcf-question
+id: riemann-record
+type: observation
+figure: riemann
+prompt: "Choose one rule and record the error for at least four values of $n$, each twice the one before."
+minimum_rows: 4
+columns:
+  - {id: n, label: "$n$", expression: "n"}
+  - {id: total, label: "Sum", expression: "total"}
+  - {id: miss, label: "Error", expression: "miss"}
+  - {id: remark, label: "What do you notice?", type: text}
+explanation: "With the left or right edge the error halves each time. With the middle it falls to a quarter."
+```
+
+```mcf-question
+id: riemann-three
+type: numeric
+figure: riemann
+prompt: "Compute the right sum for $n = 3$ by hand. Give at least two decimals."
+answer: 4.6667
+tolerance: {absolute: 0.01}
+hint: "The width is 1. The heights are $f(1)$, $f(2)$, $f(3)$."
+explanation: "$\\frac{1 + 4 + 9}{3} = \\frac{14}{3} \\approx 4.67$."
+feedback_cases:
+  - {answer: 14, feedback: "The function is $x^2/3$, not $x^2$."}
+  - {answer: 1.6667, feedback: "That is the left sum: its heights are $f(0)$, $f(1)$, $f(2)$."}
+  - {answer: 3, feedback: "That is the exact area, which the sum only approaches."}
+```
+
+```mcf-question
+id: riemann-antiderivative
+type: expression
+prompt: 'The fundamental theorem gives the same area with an antiderivative. Find one for $\frac{x^2}{3}$.'
+answer: "x^3/9"
+variables: [{id: x, minimum: 0.5, maximum: 3}]
+equivalence: constant
+feedback_cases:
+  - {answer: "2*x/3", feedback: "That is the derivative. Which function has $x^2/3$ as *its* derivative?"}
+  - {answer: "x^3/3", feedback: "Differentiate it as a check: you get $x^2$, which is three times too large."}
+explanation: 'With $F(x) = \frac{x^3}{9}$ the area is $F(3) - F(0) = \frac{27}{9} = 3$.'
+```
+
+```mcf-question
+id: riemann-middle
+type: manipulative
+figure: riemann
+prompt: "Get the error below $0.01$ in size with as few rectangles as you can. More than 10 are not needed."
+checks:
+  - {expression: "abs(miss) < 0.01", feedback: "The error is still too large."}
+  - {expression: "n <= 10", feedback: "There is a rule that needs far fewer rectangles."}
+answer: {n: 9, place: 0.5}
+explanation: "With the middle rule the error is $-\\frac{3}{4n^2}$, so $n = 9$ is enough."
+```
+
+:::mcf-end
