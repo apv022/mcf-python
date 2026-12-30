@@ -144,6 +144,31 @@ cases:
   - id: id-is-a-number
     expected: [MCF_QUESTION_FIELDS_INVALID]
     question: {id: 1, type: true_false, prompt: P, answer: true}
+  # IDs inside a question, and independent faults of shape (Section 37.1)
+  - id: option-id-with-a-space
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: multiple_choice, prompt: P, options: [{id: A 1, text: A}, {id: b, text: B}], answer: b}
+  - id: premise-id-with-a-space
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: matching, prompt: P, premises: [{id: P 1, text: A}, {id: p2, text: B}], responses: [{id: r1, text: A}, {id: r2, text: B}], answer: {P 1: r1, p2: r2}}
+  - id: figure-that-is-no-id
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: true_false, prompt: P, answer: true, figure: Line 1}
+  - id: wrong-id-beside-a-wrong-option-id
+    expected: [MCF_ID_INVALID, MCF_QUESTION_FIELDS_INVALID]
+    question: {id: Q 1, type: multiple_choice, prompt: P, options: [{id: A 1, text: A}, {id: b, text: B}], answer: b}
+  - id: wrong-id-beside-a-ragged-matrix
+    expected: [MCF_ID_INVALID, MCF_QUESTION_FIELDS_INVALID]
+    question: {id: Q 1, type: matrix, prompt: P, answer: [[1, 2], [3]]}
+  - id: wrong-id-hides-repeated-options
+    expected: [MCF_ID_INVALID]
+    question: {id: Q 1, type: multiple_choice, prompt: P, options: [{id: a, text: A}, {id: a, text: B}], answer: a}
+  - id: too-many-variables-beside-an-empty-range
+    expected: [MCF_FIGURE_LIMIT_EXCEEDED, MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "1", variables: [{id: a, minimum: 1, maximum: 1}, {id: b, minimum: 0, maximum: 1}, {id: c, minimum: 0, maximum: 1}, {id: d, minimum: 0, maximum: 1}, {id: f, minimum: 0, maximum: 1}, {id: g, minimum: 0, maximum: 1}, {id: h, minimum: 0, maximum: 1}, {id: i, minimum: 0, maximum: 1}, {id: j, minimum: 0, maximum: 1}]}
+  - id: empty-range-hides-a-repeated-variable
+    expected: [MCF_QUESTION_FIELDS_INVALID]
+    question: {id: q, type: expression, prompt: P, answer: "1", variables: [{id: x, minimum: 1, maximum: 1}, {id: x, minimum: 0, maximum: 1}]}
   - id: type-empty
     expected: [MCF_QUESTION_TYPE_UNSUPPORTED]
     question: {id: q, type: "", prompt: P}

@@ -1,6 +1,6 @@
 # Handoff
 
-State of the branch `mcf-1.2-candidate`, version 1.2.0rc1, written against mcf-spec `e7d70a7`.
+State of the branch `mcf-1.2-candidate`, version 1.2.0rc1, written against mcf-spec `ce1e649`.
 
 ## Works
 
@@ -22,11 +22,11 @@ State of the branch `mcf-1.2-candidate`, version 1.2.0rc1, written against mcf-s
 
 - An activity that contains a question this reader cannot check has no pass or fail in the
   browser, and a completion condition on such a question stays unmet (status `pending`).
-- Every candidate case of `e7d70a7` passes (`tests/test_conformance_1_2.py`), and mcf-go and mcf-npm agree on
+- Every candidate case of `ce1e649` passes (`tests/test_conformance_1_2.py`), and mcf-go and mcf-npm agree on
   damaged packages except for what `docs/COMPARISON.md` of mcf-go lists.
 - Links to packaged SVG and HTML files download them: opened as pages they could run scripts.
 - `downlevel` treats a bank that was not given as `--package` as one that gives a score.
-- Rich text, plain text, and numbers are inserted as Section 36.1 says, literally.
+- Rich text, plain text, and numbers are inserted as Section 36.1 says.
 - YAML that 1.1 would decode differently (`0x1F`, `True`) is written anew with quotes.
 
 ## Open

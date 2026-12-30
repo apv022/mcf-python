@@ -1,0 +1,76 @@
+---
+id: adjacent
+title: Blocks without a blank line between them
+---
+
+:::mcf-activity
+type: practice
+id: adjacent
+:::
+
+Space around.
+
+``````mcf-question
+id: open-prompt
+prompt: |-
+  A fence that nobody closed, after a marker and an example:
+
+  &#58;::
+
+  ```text
+  x
+  ```
+
+  ~~~~text
+  open
+  ~~~~
+
+  *Language:* python
+
+  `````
+  ````
+  a fence of four
+  ````
+  `````
+
+  *Tests:*
+
+  - input ``` ``a`` ```; expected `b`
+type: essay
+evaluation: manual
+explanation: |-
+  Nothing follows here:
+
+  ```
+  open
+``````
+
+```mcf-question
+id: record
+prompt: |-
+  Measure.
+
+  *Record:*
+
+  - Length (m)
+type: open_response
+points: 0
+```
+
+<!-- Not ready:
+```mcf-question
+id: hidden
+type: true_false
+prompt: "Hidden?"
+answer: true
+```
+-->
+
+```mcf-question
+id: last
+type: true_false
+prompt: Done?
+answer: true
+```
+
+:::mcf-end

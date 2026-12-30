@@ -18,7 +18,13 @@ YAML files follow the scalar rules of Section 4 (load them with a YAML 1.2 libra
 
 `error-codes.yaml` is the catalog, `limits.yaml` the canonical limits. Tolerances are stated in each file. The limits on fence bytes, blocks per lesson, and
 dataset rows are too large for a file; `scripts/check_spec_1_2.py` builds these lessons, and an implementation can do the same: the largest allowed
-size is valid, one more gives `MCF_FIGURE_LIMIT_EXCEEDED`. The limit on CSV bytes is not tested.
+size is valid, one more gives `MCF_FIGURE_LIMIT_EXCEEDED`.
+
+Not covered by any case: the limit on CSV bytes, the bound on the work of one drawing (Section 35), how deep beyond 32 levels
+a reader accepts YAML (Section 4, its own policy), and everything that Sections 33 and 34 ask of an interactive reader beyond the IDs of
+fallbacks. A person has to check these; there is no written procedure yet. Passing the suite is therefore no proof of the class `interactive-reader`.
+
+The suite has 808 cases. mcf-go, mcf-npm, and mcf-python pass every case that applies to them on their candidate branches (`docs/ecosystem.md`).
 
 The reference implementation is `scripts/mcf_expression.py` and `scripts/mcf12.py`; `scripts/suite12.py` runs the cases. When a case and the
 specification disagree, report it: the text decides until one of them is corrected.

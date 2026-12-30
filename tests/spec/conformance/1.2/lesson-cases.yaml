@@ -366,6 +366,30 @@ cases:
       ```mcf-question
       {id: q, type: manipulative, figure: f, prompt: P, checks: [{expression: "nope > 1"}], answer: {a: 1}}
       ```
+  - id: missing-file-hides-a-value-that-cannot-be-set
+    expected: [MCF_FILE_MISSING]
+    body: |
+      ```mcf-figure
+      id: f
+      description: D
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 2, step: 1}]
+      views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]
+      ```
+      ```mcf-question
+      {id: q, type: manipulative, figure: f, prompt: "![P](none.png)", checks: [{expression: "a > 1"}], answer: {a: 5}}
+      ```
+  - id: missing-file-beside-an-unknown-parameter
+    expected: [MCF_FIGURE_REFERENCE_UNRESOLVED, MCF_FILE_MISSING]
+    body: |
+      ```mcf-figure
+      id: f
+      description: D
+      parameters: [{id: a, label: a, value: 0, minimum: 0, maximum: 2, step: 1}]
+      views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]
+      ```
+      ```mcf-question
+      {id: q, type: manipulative, figure: f, prompt: "![P](none.png)", checks: [{expression: "a > 1"}], answer: {a: 5, b: 1}}
+      ```
   - id: steps-with-a-figure-with-a-late-fault
     expected: [MCF_FIGURE_LIMIT_EXCEEDED, MCF_STEPS_INVALID]
     body: |

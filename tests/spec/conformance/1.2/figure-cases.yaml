@@ -525,6 +525,29 @@ cases:
   - id: id-is-not-an-id
     expected: [MCF_FIGURE_FIELDS_INVALID]
     figure: {id: F 1, description: D, views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]}
+  # The time of a model is a part of its own (Section 37.1)
+  - id: too-many-steps-beside-a-wrong-state
+    expected: [MCF_FIGURE_LIMIT_EXCEEDED, MCF_MODEL_INVALID]
+    figure: {id: f, description: D, model: {time: {end: 100000, step: 0.1}, state: [{id: S 1, initial: 0, rate: 1}]}, views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]}
+  - id: time-that-the-schema-refuses
+    expected: [MCF_MODEL_INVALID]
+    figure: {id: f, description: D, model: {time: {end: 100000, step: 0.1, start: 0}, state: [{id: s, initial: 0, rate: 1}]}, views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]}
+  # Observations that name a definition (Sections 28.6, 37.1)
+  - id: observation-of-a-boolean-definition-comes-before-expressions
+    expected: [MCF_FIGURE_REFERENCE_UNRESOLVED]
+    figure: {id: f, description: D, definitions: [{id: a, label: A, expression: "1 > 0"}], observations: [a, {label: L, expression: "1 +"}], views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]}
+  - id: observation-of-a-definition-at-fault
+    expected: [MCF_EXPRESSION_INVALID]
+    figure: {id: f, description: D, definitions: [{id: a, label: A, expression: "1 >"}], observations: [a], views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]}
+  - id: observation-of-a-repeated-definition
+    expected: [MCF_ID_DUPLICATE]
+    figure: {id: f, description: D, definitions: [{id: a, label: A, expression: "1 > 0"}, {id: a, label: A, expression: "2 > 0"}], observations: [a], views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]}
+  - id: observation-of-a-boolean-beside-another-repeated-name
+    expected: [MCF_ID_DUPLICATE]
+    figure: {id: f, description: D, definitions: [{id: a, label: A, expression: "1 > 0"}, {id: b, label: B, expression: 1}, {id: b, label: B, expression: 2}], observations: [a], views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]}
+  - id: observation-of-a-repeated-function
+    expected: [MCF_FIGURE_REFERENCE_UNRESOLVED, MCF_ID_DUPLICATE]
+    figure: {id: f, description: D, definitions: [{id: g, label: G, arguments: [x], expression: x}, {id: g, label: G, arguments: [x], expression: "2*x"}], observations: [g], views: [{type: table, columns: [{label: c, expression: 1}], repeat: {index: i, from: 1, to: 1}}]}
   # Names (Section 27.4)
   - id: index-hides-a-dataset
     expected: [MCF_EXPRESSION_INVALID]

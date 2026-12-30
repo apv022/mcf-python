@@ -1,0 +1,63 @@
+---
+id: adjacent
+title: "Blocks without a blank line between them"
+---
+
+:::mcf-activity
+type: practice
+id: adjacent
+:::
+```mcf-figure
+id: spaced
+description: "  Space   around.  "
+views: [{type: table, columns: [{label: One, expression: 1}], repeat: {index: i, from: 1, to: 1}}]
+```
+`````mcf-question
+id: open-prompt
+type: code
+language: " python "
+prompt: |-
+  A fence that nobody closed, after a marker and an example:
+
+  :::
+
+  ```mcf-steps
+  x
+  ```
+
+  ~~~~text
+  open
+starter: |-
+  ````
+  a fence of four
+  ````
+tests:
+  - {input: "``a``", expected: "b"}
+explanation: |-
+  Nothing follows here:
+
+  ```
+  open
+`````
+```mcf-question
+id: record
+type: observation
+prompt: "Measure."
+columns: [{id: a, label: Length, unit: " m "}]
+```
+<!-- Not ready:
+```mcf-question
+id: hidden
+type: true_false
+prompt: "Hidden?"
+answer: true
+```
+-->
+```mcf-question
+id: last
+type: true_false
+figure: spaced
+prompt: "Done?"
+answer: true
+```
+:::mcf-end

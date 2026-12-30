@@ -369,9 +369,11 @@ def _authored(body: list[str], fences: Iterable[Fence]) -> Iterable[tuple[int, s
     done = 0
     for fence in fences:
         if fence.info in YAML_CODES and fence.marker == "`":
-            yield done, "\n".join(body[done : fence.first])
+            if done < fence.first:
+                yield done, "\n".join(body[done : fence.first])
             done = fence.last
-    yield done, "\n".join(body[done:])
+    if done < len(body):
+        yield done, "\n".join(body[done:])
 
 
 Banks = Mapping[tuple[str, str], dict[str, Any]]

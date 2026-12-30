@@ -33,7 +33,7 @@ packages:
   - {path: fixtures/1.2/invalid/stable-version-string, expected: [MCF_VERSION_UNSUPPORTED]}
   - {path: fixtures/1.2/archives/path-traversal.mcf.zip, expected: [MCF_PATH_TRAVERSAL]}
 # The result must be a valid 1.1 package. With `expected`, it must equal that package after decoding YAML
-# (Markdown and rich strings are compared exactly); with `report`, the report must name these
+# (Markdown and rich strings are compared exactly, except blank lines next to an MCF fence and at the ends of a body); with `report`, the report must name these
 # objects in this order; what was lost is told in words and not compared. The YAML must also decode the same under the core
 # schema of YAML 1.2, which 1.1 readers use.
 downlevel:
@@ -58,3 +58,7 @@ downlevel:
       - {file: "chapters/one/lessons/odd.mcf", object: "open", type: "figure"}
       - {file: "chapters/one/lessons/odd.mcf", object: "blank", type: "steps"}
       - {file: "chapters/one/lessons/odd.mcf", object: "program", type: "code"}
+      - {file: "chapters/one/lessons/adjacent.mcf", object: "spaced", type: "figure"}
+      - {file: "chapters/one/lessons/adjacent.mcf", object: "open-prompt", type: "code"}
+      - {file: "chapters/one/lessons/adjacent.mcf", object: "record", type: "observation"}
+      - {file: "chapters/one/lessons/adjacent.mcf", object: "last", type: "true_false"}

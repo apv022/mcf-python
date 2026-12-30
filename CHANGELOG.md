@@ -10,6 +10,8 @@
   interactive with the packaged figure runtime (`scripts/update_figures.py`).
 - Follow the corrected candidate (mcf-spec `e7d70a7`): numbers are compared exactly in decimal, limits
   on ticks and feedback cases, and the edges of 1.1 output.
+- Fix `downlevel` for an MCF fence without a blank line before or after it: the opening fence or the
+  end marker was lost and the conversion refused. Follow mcf-spec `ce1e649`.
 - Follow the YAML profile, lesson grammar, and activity, question, and asset rules of the
   specification in 1.0 and 1.1 packages more closely.
 
